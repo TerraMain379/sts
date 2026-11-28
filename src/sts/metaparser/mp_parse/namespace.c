@@ -8,7 +8,7 @@
 #include "metaparser_errors.h"
 #include "allocator.h"
 
-void parseNamespace(Sts_MetaParser_Context* ctx, Sts_MetaNamespaceDeclaration* parentNamespaceDec) {
+void Namespace_parseNamespace(Sts_MetaParser_Context* ctx, Sts_MetaNamespaceDeclaration* parentNamespaceDec) {
   Iter_nextChar(&ctx->iter);
   Utils_Iter_skipVoid(ctx, false);
   type_errno(String) name = Utils_Iter_readName(ctx);
@@ -21,7 +21,7 @@ void parseNamespace(Sts_MetaParser_Context* ctx, Sts_MetaNamespaceDeclaration* p
 
   // size_t linkNamesNumber = Sts_MetaParser_Context_pushLinkNames(ctx, namespaceDec->head.linkNames);
   Sts_MetaParser_Context_pushNamespace(ctx, namespaceDec);
-  parseNamespaceBody(ctx, namespaceDec, false);
+  Namespace_parseNamespaceBody(ctx, namespaceDec, false);
   Sts_MetaParser_Context_popLinkNames(ctx, linkNamesInBufferNumber);
   Sts_MetaParser_Context_popNamespace(ctx);
 
@@ -29,7 +29,7 @@ void parseNamespace(Sts_MetaParser_Context* ctx, Sts_MetaNamespaceDeclaration* p
   Sts_MetaDeclarations_add(&parentNamespaceDec->declarations, declaration);
 }
 
-void parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec, bool isRootSpace) {
+void Namespace_parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec, bool isRootSpace) {
   Iter* iter = &ctx->iter;
 
   ViewString filename = ViewString_by(ctx->filename);
@@ -42,7 +42,7 @@ void parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec
       Utils_Iter_skipVoid(ctx, false);
     }
     else if (Chars_isLetter(c)) {
-      parseToken(ctx, namespaceDec);
+      Elements_parseToken(ctx, namespaceDec);
     }
     else if (c == '~') {
       // modificator flag
@@ -78,10 +78,10 @@ void parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec
           ), ViewString_of("main zone declaration available only in root space"));
           non_call_return;
         }
-        parseSetMainZone(ctx, namespaceDec);
+        Elements_parseSetMainZone(ctx, namespaceDec);
       }
       else {
-        parseZone(ctx, namespaceDec);
+        Elements_parseZone(ctx, namespaceDec);
       }
     }
     else if (c == '/') { 
@@ -93,7 +93,7 @@ void parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec
         ), ViewString_of("regex-link declaration available only in root space"));
         non_call_return;
       }
-      parseRegexLink(ctx, namespaceDec);
+      Elements_parseRegexLink(ctx, namespaceDec);
     }
     else if (c == '[') {
       // TODO: supertokens deleted
@@ -105,13 +105,13 @@ void parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec
       ));
     }
     else if (c == '*') {
-      parseGroup(ctx, namespaceDec);
+      Elements_parseGroup(ctx, namespaceDec);
     }
     else if (c == ':') { 
       parseSstsFunction(ctx, namespaceDec); // TODO:
     }
     else if (c == '%') {
-      parseNamespace(ctx, namespaceDec);
+      Namespace_parseNamespace(ctx, namespaceDec);
     }
     else if (c == '}' && !isRootSpace) {
       Iter_nextChar(iter);

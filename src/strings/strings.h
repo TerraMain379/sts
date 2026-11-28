@@ -27,6 +27,8 @@ ViewString ViewString_by(BORROW(String) string);
 
 void String_free(String* string);
 void ViewString_free(ViewString* vstring);
+void String_delete(String* string);
+void ViewString_delete(ViewString* vstring);
 
 bool ViewStrings_equals(BORROW(ViewString) vstring1, BORROW(ViewString) vstring2);
 bool Strings_equals(BORROW(String) string1, BORROW(String) string2);
@@ -48,13 +50,9 @@ static inline bool Chars_isVoid(const char c) {
 }
 
 
-void Strings_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) src, const size_t srcSize);
-int Strings_atoi(BORROW(char*) string);
-type_errno(long) Strings_strtol(BORROW(char*) string, int basis, char** retEndPtr);
-
 #define String_moveToStack(string) do { \
   char* buffer = alloca((string).size + 1); \
-  Strings_strcpy(buffer, (string).size + 1, (string).buffer, (string).size + 1); \
+  Utils_strcpy(buffer, (string).size + 1, (string).buffer, (string).size + 1); \
   A_free((string).buffer); \
   (string).buffer = buffer; \
   (string).bufferOnHeap = false; \

@@ -1,12 +1,14 @@
+#include "utils.h"
+#include "allocator.h"
+
 // #define PNAME ...
 // #define PTYPE ...
 // #define PFREEFUN ...
 // #define BASE_LIST ...
 
-#define CONCAT(a, b) a ## _ ## b
-#define FUNCTION(name, fun) CONCAT(name, fun)
+#define FUNCTION(fun) _FUNCTION(PNAME, fun)
 
-void FUNCTION(PNAME, freeElements)(PNAME* list) {
+void FUNCTION(freeElements)(PNAME* list) {
   #ifdef PFREEFUN
     for (size_t i = 0; i < list->size; i++) {
       PFREEFUN(list->array[i]);
@@ -14,3 +16,5 @@ void FUNCTION(PNAME, freeElements)(PNAME* list) {
     }
   #endif
 }
+
+#undef FUNCTION

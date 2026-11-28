@@ -43,4 +43,8 @@
 
 --main_zone.name1--
 
-% {}
+% : gen1<hello> {
+  % abcde : gen3<param1> {}
+}
+
+a<b> : b {}

@@ -1,3 +1,4 @@
+#include "main2.h"
 #include "allocator.h"
 #include "sources.h"
 #include "utils.h"
@@ -20,7 +21,8 @@ void test_print_json();
 
 int main() {
   // input.sts
-  test_parse();
+  test_main2();
+  // test_parse();
   // test_lexem_parser();
   // test_print_json();
 }
@@ -35,7 +37,7 @@ void test_parse() {
   Sts_MetaDeclarationFile decFile;
   Sts_MetaDeclarationFile_init(&decFile);
 
-  Sts_MetaParser_Arguments args = {
+  Sts_MetaParser_ParseArgs args = {
     .metadata = {
       .filename = String_const("input.sts")
     }
@@ -50,7 +52,7 @@ void test_parse() {
   printf("%s\n", log.buffer);
   String_free(&log);
   
-  Sts_MetaParser_Arguments_free(&args);
+  Sts_MetaParser_ParseArgs_free(&args);
   Sts_MetaDeclarationFile_free(&decFile);
 }
 
@@ -85,8 +87,6 @@ void test_lexem_parser() {
   // String_free(&string);
   // String_free(&ctx->filename);
 }
-
-
 
 void test_print_json() {
   Sts_MetaRegex regex = (Sts_MetaRegex) {

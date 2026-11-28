@@ -35,6 +35,9 @@ INCLUDE_DIRS = \
 	src/collections/glist \
 	src/collections/glists \
 	src/collections/glists/plist \
+	src/collections/gasoc \
+	src/collections/gvec \
+	src/collections/gunroll \
 	src/errors \
 	src/iter \
 	src/stringbuilder \
@@ -50,6 +53,7 @@ INCLUDE_DIRS = \
 
 SRC_DIRS = $(INCLUDE_DIRS) \
 	src/sts/metaparser/mp_parse \
+	src/sts/metaparser/mp_resolve \
 	src/sts/metaparser/parseutils \
 	src/sts/metaparser/iter \
 

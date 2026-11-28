@@ -1,16 +1,18 @@
 #include "metaparser.h"
 
 #include "mp_parse/namespace.h"
+#include "mp_resolve/extendersresolver.h"
+#include "allocator.h"
 
 
-void Sts_MetaParser_Arguments_init(Sts_MetaParser_Arguments* arguments) {
+void Sts_MetaParser_ParseArgs_init(Sts_MetaParser_ParseArgs* arguments) {
   arguments->metadata.filename = (String) {0};
 }
-void Sts_MetaParser_Arguments_free(Sts_MetaParser_Arguments* arguments) {
-  String_free(&arguments->metadata.filename);
+void Sts_MetaParser_ParseArgs_free(Sts_MetaParser_ParseArgs* arguments) {
+  String_delete(&arguments->metadata.filename);
 }
 
-void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, Iter iter, Sts_MetaParser_Arguments args) {
+void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, Iter iter, Sts_MetaParser_ParseArgs args) {
   Sts_MetaParser_Context context = {
     .filename = args.metadata.filename,
     .decFile = decFile,
@@ -25,7 +27,7 @@ void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, It
   }
   
   Sts_MetaParser_Context_pushNamespace(&context, decFile->baseNamespaceDeclaration);
-  parseNamespaceBody(&context, decFile->baseNamespaceDeclaration, true);
+  Namespace_parseNamespaceBody(&context, decFile->baseNamespaceDeclaration, true);
   Sts_MetaParser_Context_popNamespace(&context);
 
   Sts_MetaNamespaceDeclarationList_free(&context.namespacesBuffer);
@@ -35,8 +37,13 @@ void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, It
   errno = 0; return;
 }
 
-void_errno Sts_MetaParser_compile(MUT_BORROW(Sts_MetaFile*) metaFile, Sts_MetaParser_Arguments args) {
+type_errno(Sts_MetaFile*) Sts_MetaParser_resolve(OWNER(Sts_MetaDeclarationFile) decFile, Sts_MetaParser_ResolveArgs args) {
+  Sts_MetaFile* metaFile = A_xloc(sizeof(Sts_MetaFile));
+  metaFile->declarationFile = decFile;
+  // ExtendersResolver_all();
+  // TODO: 
   
+  return metaFile;
 }
 
 size_t Sts_MetaParser_Context_pushLinkNames(Sts_MetaParser_Context* context, BORROW(StringList) pushLinks) {

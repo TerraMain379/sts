@@ -1,1 +1,14 @@
-changed location of tests
+started transition to new collections: created gasoc.{h,c.h}, gunroll.{h,c.h}, gvec.{h,c.h}
+refactored glist.{h,c.h}, gmap.{h,c.h} and more for new macros and methods design
+started MetaParser_resolve
+created utils.c and added std function exports to utils.h
+created macros: `Utils_preInsert`, `Utils_insert`, `Utils_remove`
+moved `_CONCAT`, `CONCAT`, `_FUNCTION` macros to utils.h
+created generic `foreach` macro: redirects to type `_foreach` macros
+refactored and formalized `_free` and `_delete` interface logic: `_free` releases, `_delete` also zeros fields
+added `_delete` methods for `String`, `ViewString`, `StringBuilder`, `Source`, `Iter`
+moved `Strings_` std exports to utils.h and renamed to `Utils_`
+added comments to utils.h
+renamed MetaParser_Arguments to MetaParser_ParseArgs
+added `Elements_` and `Namespace_` prefixes to elements.h and namespace.h functions
+deleted incorrect tests

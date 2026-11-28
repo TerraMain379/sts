@@ -68,6 +68,7 @@ Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, Sourc
 
 void_errno Source_updateCache(Source* source);
 void Source_free(Source* source);
+void Source_delete(Source* source);
 
 
 #define PNAME Sources

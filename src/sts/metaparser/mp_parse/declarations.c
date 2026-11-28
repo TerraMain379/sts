@@ -249,7 +249,7 @@ static inline void parseDeclarations_name(Sts_MetaLineDeclarationList* declarati
 
   if (ViewStrings_equals(ViewString_by(name), ViewString_of("event")) && !contains) {
     if (openType == OpenType_BODY) {
-      String_free(&name);
+      String_delete(&name);
       parseDeclarations_name_event(declarations, ctx, isGhost);
     }
     else if (openType == OpenType_SHORT_CLOSE) {
@@ -264,7 +264,7 @@ static inline void parseDeclarations_name(Sts_MetaLineDeclarationList* declarati
     }
   }
   else if (ViewStrings_equals(ViewString_by(name), ViewString_of("regex")) && openType == OpenType_BODY && !contains) {
-    String_free(&name);
+    String_delete(&name);
     parseDeclarations_name_superregex(declarations, ctx, isGhost);
   }
   else { // default param

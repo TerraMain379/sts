@@ -154,9 +154,9 @@ double Utils_Iter_readNumber(Context* ctx) {
 
   // TODO: redesign the interface to work more securely with large numbers, as they will now be truncated due to conversion to double
   char* endPtr;
-  double result = (double) Strings_strtol(main.buffer, 10, &endPtr);
+  double result = (double) Utils_strtol(main.buffer, 10, &endPtr);
   if (*endPtr != '\0') goto endPtrError;
-  double fracResult = (double) Strings_strtol(frac.buffer, 10, &endPtr);
+  double fracResult = (double) Utils_strtol(frac.buffer, 10, &endPtr);
   if (*endPtr != '\0') goto endPtrError;
 
   for (size_t i = 0; i < frac.size; i++) {

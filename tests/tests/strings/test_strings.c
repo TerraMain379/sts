@@ -13,7 +13,7 @@ void test_string_new1() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -23,14 +23,14 @@ void test_string_new1() {
 
 void test_string_new2() {
   char* text = A_xloc(sizeof(char)*6);
-  Strings_strcpy(text, 6, "hello", 6);
+  Utils_strcpy(text, 6, "hello", 6);
   String string = String_new(text, 5, true);
   TEST_ASSERT_EQUAL_STRING(string.buffer, "hello");
   TEST_ASSERT_EQUAL_UINT(string.size, 5u);
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -40,7 +40,7 @@ void test_string_new2() {
 
 void test_string_of() {
   char* text = A_xloc(sizeof(char)*9);
-  Strings_strcpy(text, 9, "text 123", 9);
+  Utils_strcpy(text, 9, "text 123", 9);
   String string = String_of(text);
   TEST_ASSERT_EQUAL_PTR(string.buffer, text);
   TEST_ASSERT_EQUAL_STRING(string.buffer, "text 123");
@@ -48,7 +48,7 @@ void test_string_of() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -59,7 +59,7 @@ void test_string_of() {
 
 void test_string_by() {
   char* text = A_xloc(sizeof(char)*9);
-  Strings_strcpy(text, 9, "text 123", 9);
+  Utils_strcpy(text, 9, "text 123", 9);
   String string = String_by(text);
   TEST_ASSERT_NOT_EQUAL(string.buffer, text);
   TEST_ASSERT_EQUAL_STRING(string.buffer, "text 123");
@@ -67,7 +67,7 @@ void test_string_by() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -86,7 +86,7 @@ void test_vstring_new() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  ViewString_free(&vstring);
+  ViewString_delete(&vstring);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -102,7 +102,7 @@ void test_vstring_of() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  ViewString_free(&vstring);
+  ViewString_delete(&vstring);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -119,7 +119,7 @@ void test_vstring_by() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  ViewString_free(&vstring);
+  ViewString_delete(&vstring);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -128,7 +128,7 @@ void test_vstring_by() {
 
   c1 = A_getCounter();
   fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   c2 = A_getCounter();
   fc2 = A_getFreeCounter();
   
@@ -138,7 +138,7 @@ void test_vstring_by() {
 
 void test_string_copy1() {
   char* text = A_xloc(sizeof(char)*9);
-  Strings_strcpy(text, 9, "text 123", 9);
+  Utils_strcpy(text, 9, "text 123", 9);
   String string = String_of(text);
   TEST_ASSERT_EQUAL_STRING(string.buffer, "text 123");
   TEST_ASSERT_EQUAL_UINT(string.size, 8u);
@@ -157,7 +157,7 @@ void test_string_copy1() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string1);
+  String_delete(&string1);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -168,7 +168,7 @@ void test_string_copy1() {
 
   c1 = A_getCounter();
   fc1 = A_getFreeCounter();
-  ViewString_free(&vstring);
+  ViewString_delete(&vstring);
   c2 = A_getCounter();
   fc2 = A_getFreeCounter();
   
@@ -179,7 +179,7 @@ void test_string_copy1() {
 
   c1 = A_getCounter();
   fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   c2 = A_getCounter();
   fc2 = A_getFreeCounter();
   
@@ -191,7 +191,7 @@ void test_string_copy1() {
 
 void test_string_copy2() {
   char* text = A_xloc(sizeof(char)*9);
-  Strings_strcpy(text, 9, "text 123", 9);
+  Utils_strcpy(text, 9, "text 123", 9);
   String string = String_of(text);
   TEST_ASSERT_EQUAL_STRING(string.buffer, "text 123");
   TEST_ASSERT_EQUAL_UINT(string.size, 8u);
@@ -206,7 +206,7 @@ void test_string_copy2() {
 
   size_t c1 = A_getCounter();
   size_t fc1 = A_getFreeCounter();
-  String_free(&string1);
+  String_delete(&string1);
   size_t c2 = A_getCounter();
   size_t fc2 = A_getFreeCounter();
   
@@ -217,7 +217,7 @@ void test_string_copy2() {
 
   c1 = A_getCounter();
   fc1 = A_getFreeCounter();
-  String_free(&string);
+  String_delete(&string);
   c2 = A_getCounter();
   fc2 = A_getFreeCounter();
   

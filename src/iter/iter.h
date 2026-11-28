@@ -15,6 +15,7 @@ typedef struct Iter {
 Iter Iter_create(WEAK(char*) str, size_t size);
 Iter Iter_new(WEAK(ViewString) vstring);
 Iter Iter_copy(BORROW(Iter*) iter);
+void Iter_delete(Iter* iter);
 
 char Iter_currChar(Iter* iter);
 char Iter_nextChar(Iter* iter);

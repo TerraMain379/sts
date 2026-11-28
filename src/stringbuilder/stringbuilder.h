@@ -11,6 +11,7 @@ typedef struct StringBuilder {
 
 void StringBuilder_init(StringBuilder* builder);
 void StringBuilder_free(StringBuilder* builder);
+void StringBuilder_delete(StringBuilder* builder);
 void StringBuilder_setCapacity(StringBuilder* builder, size_t capacity);
 
 void StringBuilder_addChar(StringBuilder* builder, char c);

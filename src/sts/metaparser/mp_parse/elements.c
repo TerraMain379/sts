@@ -4,7 +4,7 @@
 #include "mp_parse/utils.h"
 #include "metaparser_errors.h"
 
-void parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) { // TODO: redesign for namespace system
+void Elements_parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) { // TODO: redesign for namespace system
   Iter startIter = Iter_copy(&ctx->iter);
   Utils_Iter_skipChar(ctx, '/');
   Utils_Iter_skipVoid(ctx, false);
@@ -54,7 +54,7 @@ void parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) { 
   }
 }
 
-void parseSetMainZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
+void Elements_parseSetMainZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   Iter startIter = Iter_copy(&ctx->iter);
   Iter_nextChar(&ctx->iter);
   Utils_Iter_skipVoid(ctx, false);
@@ -84,7 +84,7 @@ void parseSetMainZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) 
   ctx->decFile->mainZone = nameValue;
 }
 
-void parseZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
+void Elements_parseZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   Utils_Iter_skipVoid(ctx, false);
   String name = Utils_Iter_readName(ctx);
   Sts_MetaDeclarationValue nameValue = Sts_MetaDeclarationValue_byName1(name, ctx);
@@ -101,7 +101,7 @@ void parseZone(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   Sts_MetaDeclarations_add(&namespaceDec->declarations, declaration);
 }
 
-void parseToken(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
+void Elements_parseToken(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   String name = Utils_Iter_readName(ctx);
   Sts_MetaDeclarationValue nameValue = Sts_MetaDeclarationValue_byName1(name, ctx);
   Sts_MetaDeclarationValue_checkForLink(&nameValue, ctx);
@@ -117,7 +117,7 @@ void parseToken(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   Sts_MetaDeclarations_add(&namespaceDec->declarations, declaration);
 }
 
-void parseGroup(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
+void Elements_parseGroup(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec) {
   Iter_nextChar(&ctx->iter);
   Utils_Iter_skipVoid(ctx, false);
   String name = Utils_Iter_readName(ctx);

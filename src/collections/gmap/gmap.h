@@ -14,51 +14,42 @@
 // #undef TYPEDEFS
 
 // logic for generate names for structs
-#define __NAME(name) _ ## name
-#define _NAME(name) __NAME(name)
-#define CONCAT(a, b) a ## _ ## b
-#define _CONCAT(a, b) _ ## a ## _ ## b
-#define ELEMENT(name) CONCAT(name, element)
-#define _ELEMENT(name) _CONCAT(name, element)
-#define FUNCTION(name, fun) CONCAT(name, fun)
+#define ELEMENT CONCAT(NAME, element)
+#define MAP_FUNCTION(fun) _FUNCTION(NAME, fun)
 
-#ifdef TYPEDEFS
+#if TYPEDEFS
   typedef struct NAME NAME;
-  typedef struct ELEMENT(NAME) ELEMENT(NAME);
+  typedef struct ELEMENT ELEMENT;
 #endif
 
 // gmap
 struct NAME {
   size_t size;
-  OWNER(ELEMENT(NAME)*) first;
-  MUT_WEAK(ELEMENT(NAME)*) last;
+  OWNER(struct ELEMENT*) first;
+  MUT_WEAK(struct ELEMENT*) last;
 };
 
 // gmap_element
-struct ELEMENT(NAME) {
+struct ELEMENT {
   OWNER(String) key;
   int hash;
   OWNER(TYPE) value;
-  OWNER(ELEMENT(NAME)*) next;
+  OWNER(struct ELEMENT*) next;
 };
 
-int FUNCTION(NAME, getHash)(BORROW(char*) key);
+int MAP_FUNCTION(getHash)(BORROW(char*) key);
 
-void FUNCTION(NAME, init)(NAME* map);
-MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElementByHash)(BORROW(NAME*) map, int hash);
-MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElement)(BORROW(NAME*) map, BORROW(ViewString) key);
-type_errno(TYPE*) FUNCTION(NAME, get)(BORROW(NAME*) map, BORROW(ViewString) key);
-bool FUNCTION(NAME, contains)(BORROW(NAME*) map, BORROW(ViewString) key);
-type_errno(OWNER(TYPE)) FUNCTION(NAME, set)(NAME* map, BORROW(ViewString) key, OWNER(TYPE) value);
-type_errno(OWNER(TYPE)) FUNCTION(NAME, setByOwnKey)(NAME* map, OWNER(String) key, OWNER(TYPE) value);
-type_errno(OWNER(TYPE)) FUNCTION(NAME, remove)(NAME* map, BORROW(ViewString) key);
-void FUNCTION(NAME, free)(NAME* map);
-void FUNCTION(NAME, freeElements)(NAME* map);
+void MAP_FUNCTION(init)(struct NAME* map);
+MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElementByHash)(BORROW(struct NAME*) map, int hash);
+MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElement)(BORROW(struct NAME*) map, BORROW(ViewString) key);
+type_errno(TYPE*) MAP_FUNCTION(get)(BORROW(struct NAME*) map, BORROW(ViewString) key);
+bool MAP_FUNCTION(contains)(BORROW(struct NAME*) map, BORROW(ViewString) key);
+type_errno(OWNER(TYPE)) MAP_FUNCTION(set)(struct NAME* map, BORROW(ViewString) key, OWNER(TYPE) value);
+type_errno(OWNER(TYPE)) MAP_FUNCTION(setByOwnKey)(struct NAME* map, OWNER(String) key, OWNER(TYPE) value);
+type_errno(OWNER(TYPE)) MAP_FUNCTION(remove)(struct NAME* map, BORROW(ViewString) key);
+void MAP_FUNCTION(freeElements)(struct NAME* map);
+void MAP_FUNCTION(free)(struct NAME* map);
+void MAP_FUNCTION(delete)(struct NAME* map);
 
-#undef __NAME
-#undef _NAME
-#undef CONCAT
-#undef _CONCAT
 #undef ELEMENT
-#undef _ELEMENT
 #undef FUNCTION

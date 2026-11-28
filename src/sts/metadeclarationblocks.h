@@ -55,6 +55,7 @@
 struct Sts_MetaDeclarationValueName {
   String name;
   MUT_WEAK(Sts_MetaNamespaceDeclaration*) parentNamespace; // we keep a reference to the namespace in order to correctly expand the names after inheritance.
+  // weak ptr to object
 };
 void Sts_MetaDeclarationValueName_free(Sts_MetaDeclarationValueName* decValueName);
 enum Sts_MetaDeclarationValueType {

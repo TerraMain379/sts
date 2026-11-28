@@ -16,12 +16,11 @@
 
 
 // logic for generate names for structs
-#define CONCAT(a, b) a ## _ ## b
-#define ELEMENT(name) CONCAT(name, element)
-#define FUNCTION(name, fun) CONCAT(name, fun)
+#define ELEMENT CONCAT(NAME, element)
+#define MAP_FUNCTION(fun) _FUNCTION(NAME, fun)
 
 
-int FUNCTION(NAME, getHash)(BORROW(char*) key) {
+int MAP_FUNCTION(getHash)(BORROW(char*) key) {
   unsigned int hash = 0;
   while (*key) {
     hash = hash * 31 + (unsigned char) *key;
@@ -30,14 +29,14 @@ int FUNCTION(NAME, getHash)(BORROW(char*) key) {
   return (int)hash;
 }
 
-void FUNCTION(NAME, init)(NAME* map) {
+void MAP_FUNCTION(init)(struct NAME* map) {
   map->size = 0;
   map->first = null;
   map->last = null;
 }
-MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElementByHash)(BORROW(NAME*) map, int hash) {
+MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElementByHash)(BORROW(struct NAME*) map, int hash) {
   if (map->size == 0) return null;
-  ELEMENT(NAME)* element = map->first;
+  struct ELEMENT* element = map->first;
   do {
     if (element->hash == hash) return element;
     element = element->next;
@@ -45,11 +44,11 @@ MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElementByHash)(BORROW(NAME*) map, int
   return null;
 }
 
-MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElement)(BORROW(NAME*) map, BORROW(ViewString) key) {
-  int hash = FUNCTION(NAME, getHash)(key.buffer);
-  ELEMENT(NAME)* element = FUNCTION(NAME, getElementByHash)(map, hash);
+MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElement)(BORROW(struct NAME*) map, BORROW(ViewString) key) {
+  int hash = MAP_FUNCTION(getHash)(key.buffer);
+  struct ELEMENT* element = MAP_FUNCTION(getElementByHash)(map, hash);
   if (!element) return null;
-  ELEMENT(NAME)* next = element->next;
+  struct ELEMENT* next = element->next;
   if (next && next->hash == hash) {
     do {
       if (ViewStrings_equals(key, ViewString_by(element->key))) {
@@ -66,28 +65,28 @@ MUT_WEAK(ELEMENT(NAME)*) FUNCTION(NAME, getElement)(BORROW(NAME*) map, BORROW(Vi
   return null;
 }
 
-type_errno(TYPE*) FUNCTION(NAME, get)(BORROW(NAME*) map, BORROW(ViewString) key) {
-  ELEMENT(NAME)* element = FUNCTION(NAME, getElement)(map, key);
+type_errno(TYPE*) MAP_FUNCTION(get)(BORROW(struct NAME*) map, BORROW(ViewString) key) {
+  struct ELEMENT* element = MAP_FUNCTION(getElement)(map, key);
   if (element) {
     errno = 0; return & element->value;
   }
   errno = 1; return null;
 }
-bool FUNCTION(NAME, contains)(BORROW(NAME*) map, BORROW(ViewString) key) {
-  ELEMENT(NAME)* element = FUNCTION(NAME, getElement)(map, key);
+bool MAP_FUNCTION(contains)(BORROW(struct NAME*) map, BORROW(ViewString) key) {
+  struct ELEMENT* element = MAP_FUNCTION(getElement)(map, key);
   return (bool) element;
 }
-type_errno(OWNER(TYPE)) FUNCTION(NAME, set)(NAME* map, BORROW(ViewString) key, OWNER(TYPE) value) {
-  int hash = FUNCTION(NAME, getHash)(key.buffer);
-  ELEMENT(NAME)* hashElement = FUNCTION(NAME, getElementByHash)(map, hash);
+type_errno(OWNER(TYPE)) MAP_FUNCTION(set)(struct NAME* map, BORROW(ViewString) key, OWNER(TYPE) value) {
+  int hash = MAP_FUNCTION(getHash)(key.buffer);
+  struct ELEMENT* hashElement = MAP_FUNCTION(getElementByHash)(map, hash);
 
   if (!hashElement) {
-    ELEMENT(NAME)* newElement = A_xloc(sizeof(ELEMENT(NAME)));
+    struct ELEMENT* newElement = A_xloc(sizeof(struct ELEMENT));
     newElement->key = String_copy(key);
     newElement->hash = hash;
     newElement->value = value;
     newElement->next = null;
-    ELEMENT(NAME)* last = map->last;
+    struct ELEMENT* last = map->last;
     if (last) {
       last->next = newElement;
       map->last = newElement;
@@ -101,7 +100,7 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, set)(NAME* map, BORROW(ViewString) key, O
     errno = 0; return NULLV;
   }
 
-  ELEMENT(NAME)* element = hashElement;
+  struct ELEMENT* element = hashElement;
   do {
     if (ViewStrings_equals(key, ViewString_by(element->key))) {
       TYPE oldValue = element->value;
@@ -111,7 +110,7 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, set)(NAME* map, BORROW(ViewString) key, O
     element = element->next;
   } while (element && element->hash == hash);
 
-  ELEMENT(NAME)* newElement = A_xloc(sizeof(ELEMENT(NAME)));
+  struct ELEMENT* newElement = A_xloc(sizeof(struct ELEMENT));
   newElement->key = String_copy(key);
   newElement->hash = hash;
   newElement->value = value;
@@ -121,17 +120,17 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, set)(NAME* map, BORROW(ViewString) key, O
   map->size++;
   errno = 0; return NULLV;
 }
-type_errno(OWNER(TYPE)) FUNCTION(NAME, setByOwnKey)(NAME* map, OWNER(String) key, OWNER(TYPE) value) {
-  int hash = FUNCTION(NAME, getHash)(key.buffer);
-  ELEMENT(NAME)* hashElement = FUNCTION(NAME, getElementByHash)(map, hash);
+type_errno(OWNER(TYPE)) MAP_FUNCTION(setByOwnKey)(struct NAME* map, OWNER(String) key, OWNER(TYPE) value) {
+  int hash = MAP_FUNCTION(getHash)(key.buffer);
+  struct ELEMENT* hashElement = MAP_FUNCTION(getElementByHash)(map, hash);
 
   if (!hashElement) {
-    ELEMENT(NAME)* newElement = A_xloc(sizeof(ELEMENT(NAME)));
+    struct ELEMENT* newElement = A_xloc(sizeof(struct ELEMENT));
     newElement->key = key;
     newElement->hash = hash;
     newElement->value = value;
     newElement->next = null;
-    ELEMENT(NAME)* last = map->last;
+    struct ELEMENT* last = map->last;
     if (last) {
       last->next = newElement;
       map->last = newElement;
@@ -145,7 +144,7 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, setByOwnKey)(NAME* map, OWNER(String) key
     errno = 0; return NULLV;
   }
 
-  ELEMENT(NAME)* element = hashElement;
+  struct ELEMENT* element = hashElement;
   do {
     if (Strings_equals(key, element->key)) {
       TYPE oldValue = element->value;
@@ -155,7 +154,7 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, setByOwnKey)(NAME* map, OWNER(String) key
     element = element->next;
   } while (element && element->hash == hash);
 
-  ELEMENT(NAME)* newElement = A_xloc(sizeof(ELEMENT(NAME)));
+  struct ELEMENT* newElement = A_xloc(sizeof(struct ELEMENT));
   newElement->key = key;
   newElement->hash = hash;
   newElement->value = value;
@@ -165,10 +164,10 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, setByOwnKey)(NAME* map, OWNER(String) key
   map->size++;
   errno = 0; return NULLV;
 }
-type_errno(OWNER(TYPE)) FUNCTION(NAME, remove)(NAME* map, BORROW(ViewString) key) {
-  int hash = FUNCTION(NAME, getHash)(key.buffer);
-  ELEMENT(NAME)* element = map->first;
-  ELEMENT(NAME)* prev = null;
+type_errno(OWNER(TYPE)) MAP_FUNCTION(remove)(struct NAME* map, BORROW(ViewString) key) {
+  int hash = MAP_FUNCTION(getHash)(key.buffer);
+  struct ELEMENT* element = map->first;
+  struct ELEMENT* prev = null;
   while (element) {
     if (element->hash == hash) {
       do {
@@ -194,24 +193,30 @@ type_errno(OWNER(TYPE)) FUNCTION(NAME, remove)(NAME* map, BORROW(ViewString) key
   }
   errno = 1; return NULLV;
 }
-void FUNCTION(NAME, free)(NAME* map) {
-  ELEMENT(NAME)* element = map->first;
-  while (element) {
-    ELEMENT(NAME)* next = element->next;
-    String_free(&element->key);
-    A_free(element);
-    element = next;
-  }
-  map->size = 0;
-  map->first = null;
-  map->last = null;
-}
-void FUNCTION(NAME, freeElements)(NAME* map) {
+void MAP_FUNCTION(freeElements)(struct NAME* map) {
   #ifdef FREEFUN
-    ELEMENT(NAME)* element = map->first;
+    struct ELEMENT* element = map->first;
     while (element) {
       FREEFUN(&element->value);
       element = element->next;
     }
   #endif
 }
+void MAP_FUNCTION(free)(struct NAME* map) {
+  struct ELEMENT* element = map->first;
+  while (element) {
+    struct ELEMENT* next = element->next;
+    String_free(&element->key);
+    A_free(element);
+    element = next;
+  }
+}
+void MAP_FUNCTION(delete)(struct NAME* map) {
+  MAP_FUNCTION(free)(map);
+  map->size = 0;
+  map->first = null;
+  map->last = null;
+}
+
+#undef ELEMENT
+#undef MAP_FUNCTION

@@ -21,6 +21,17 @@ Iter Iter_new(WEAK(ViewString) vstring) {
 Iter Iter_copy(BORROW(Iter*) iter) {
   return *iter;
 }
+void Iter_delete(Iter* iter) {
+  iter->start = null;
+  iter->curr = null;
+  iter->size = 0;
+  iter->currUInfo = (Unicode_UCharInfo) {
+    .uc = 0,
+    .byteSize = 0,
+    .errorCode = 0,
+  };
+  iter->currUInfoIsValid = false;
+}
 
 char Iter_currChar(Iter* iter) {
   return *iter->curr;

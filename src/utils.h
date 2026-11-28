@@ -7,14 +7,51 @@
 #include <errno.h>
 #include "memtypes.h"
 
+// macros for annotating return types with errno
 #define void_errno void
 #define type_errno(type) type
 
+// macro for annotating functions that never return control (error handlers, program termination)
 #define void_stop void
-
-// non_call_return for after void_stop non checkers target return
+// `return` stub macro for unreachable code after after functions marked `void_stop`; suppresses analyzer warnings
 #define non_call_return return
 
 #define null NULL
-
 #define take
+
+// stdlib function exports
+void Utils_memmove(void* dest, const void* src, size_t len);
+void Utils_memcpy(void* dest, const void* src, size_t len);
+void Utils_memset(void* ptr, int value, size_t length);
+void Utils_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) src, const size_t srcSize);
+int Utils_atoi(BORROW(char*) string);
+type_errno(long) Utils_strtol(BORROW(char*) string, int basis, char** retEndPtr);
+
+// custom universal functions
+#define Utils_preInsert(array, index, len) do { \
+  for (size_t i = len; i > index; i--) { \
+    array[i] = array[i-1]; \
+  } \
+} while (0);
+#define Utils_insert(array, index, len, value) do { \
+  for (size_t i = len; i > index; i--) { \
+    array[i] = array[i-1]; \
+  } \
+  array[index] = value; \
+} while (0);
+#define Utils_remove(array, index, len) do { \
+  for (size_t i = index; i < len-1; i++) { \
+    array[i] = array[i+1]; \
+  } \
+} while (0);
+
+#define _CONCAT(a, b) a ## _ ## b
+#define CONCAT(a, b) _CONCAT(a, b)
+#define _FUNCTION(a, b) CONCAT(a, b)
+
+
+#define foreach(iterableType, variable, iterable) CONCAT(iterableType, foreach)(variable, iterable)
+
+// char c; foreach(Iter, c, iter) {
+//   printf("");
+// }

@@ -10,6 +10,9 @@ void StringBuilder_init(StringBuilder* builder) {
 }
 void StringBuilder_free(StringBuilder* builder) {
   A_free(builder->buffer);
+}
+void StringBuilder_delete(StringBuilder* builder) {
+  A_free(builder->buffer);
   builder->buffer = null;
   builder->size = 0;
   builder->capacity = 0;
@@ -43,12 +46,12 @@ void StringBuilder_addChar(StringBuilder* builder, char c) {
 void StringBuilder_addCharBuffer(StringBuilder* builder, BORROW(char*) str) {
   size_t len = Strings_getLen(str);
   StringBuilder_applyCapacity(builder, builder->size + len + 1);
-  Strings_strcpy(builder->buffer + builder->size, len + 1, str, len + 1);
+  Utils_strcpy(builder->buffer + builder->size, len + 1, str, len + 1);
   builder->size += len;
 }
 void StringBuilder_addString(StringBuilder* builder, ViewString vs) {
   StringBuilder_applyCapacity(builder, builder->size + vs.size + 1);
-  Strings_strcpy(builder->buffer + builder->size, vs.size + 1, vs.buffer, vs.size + 1);
+  Utils_strcpy(builder->buffer + builder->size, vs.size + 1, vs.buffer, vs.size + 1);
   builder->size += vs.size;
 }
 

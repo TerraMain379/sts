@@ -1,7 +1,6 @@
 #include "strings.h"
 
 #include <string.h>
-#include <stdlib.h>
 
 #include "allocator.h"
 
@@ -68,16 +67,20 @@ ViewString ViewString_by(BORROW(String) string) {
 }
 
 void String_free(String* string) {
-  if (string == null) return;
+  if (string->bufferOnHeap) A_free(string->buffer);
+}
+void ViewString_free(ViewString* vstring) { }
+void String_delete(String* string) {
   if (string->bufferOnHeap) {
     A_free(string->buffer);
   }
   string->buffer = null;
   string->bufferOnHeap = false;
+  string->size = 0;
 }
-void ViewString_free(ViewString* vstring) {
-  if (vstring == null) return;
+void ViewString_delete(ViewString* vstring) {
   vstring->buffer = null;
+  vstring->size = 0;
 }
 
 bool ViewStrings_equals(BORROW(ViewString) vstring1, BORROW(ViewString) vstring2) {
@@ -100,32 +103,4 @@ bool Strings_equals(BORROW(String) string1, BORROW(String) string2) {
 size_t Strings_getLen(BORROW(char*) str) {
   if (!str) return 0;
   return strlen(str);
-}
-
-
-void_errno Strings_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) src, const size_t srcSize) {
-  if (dest == null || src == null) {
-    errno = 1; return;
-  }
-  if (destSize == 0 || srcSize == 0) {
-    if (destSize > 0) dest[0] = '\0';
-    errno = 0; return;
-  }
-  size_t size = destSize - 1 < srcSize
-    ? destSize - 1
-    : srcSize;
-
-  char* res = memccpy(dest, src, '\0', size);
-
-  if (res == null) {
-    dest[size] = '\0';
-  }
-  errno = 0; return;
-}
-int Strings_atoi(BORROW(char*) string) {
-  return atoi(string);
-}
-type_errno(long) Strings_strtol(BORROW(char*) string, int basis, char** retEndPtr) {
-  errno = 0;
-  return strtol(string, retEndPtr, basis);
 }

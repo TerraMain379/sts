@@ -418,7 +418,7 @@ void loadCache(Iter leftIter, Iter rightIter, bool strict, String* cachedData, b
   size_t len = rightIter.curr - leftIter.curr + 1;
   if (len < 200 || strict) {
     char* str = A_xloc((len + 1) * sizeof(char));
-    Strings_strcpy(str, len + 1, leftIter.curr, len);
+    Utils_strcpy(str, len + 1, leftIter.curr, len);
     str[len] = '\0';
     *cachedData = String_of(str);
     *cachedDataIsValid = true;
@@ -479,4 +479,21 @@ void_errno Source_updateCache(Source* source) {
 void Source_free(Source* source) {
   String_free(&source->filename);
   String_free(&source->cachedData);
+}
+void Source_delete(Source* source) {
+  String_delete(&source->filename);
+  source->span = (SourceSpan) {
+    .start = {
+      .lineNumber = 0,
+      .charNumber = 0,
+    },
+    .end = {
+      .lineNumber = 0,
+      .charNumber = 0,
+    }
+  };
+  Iter_delete(&source->startIter);
+  Iter_delete(&source->endIter);
+  String_delete(&source->cachedData);
+  source->cachedDataIsValid = false;
 }

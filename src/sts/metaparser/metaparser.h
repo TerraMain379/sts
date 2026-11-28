@@ -13,13 +13,21 @@ typedef struct Sts_MetaParser_Arguments {
     String filename;
   } metadata;
   // TODO: write params for parser
-} Sts_MetaParser_Arguments;
+} Sts_MetaParser_ParseArgs;
 
-void Sts_MetaParser_Arguments_init(Sts_MetaParser_Arguments* arguments);
-void Sts_MetaParser_Arguments_free(Sts_MetaParser_Arguments* arguments);
+void Sts_MetaParser_ParseArgs_init(Sts_MetaParser_ParseArgs* args);
+void Sts_MetaParser_ParseArgs_free(Sts_MetaParser_ParseArgs* args);
 
-void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, Iter iter, Sts_MetaParser_Arguments args);
-void_errno Sts_MetaParser_resolve(OWNER(Sts_MetaFile*) metaFile, Sts_MetaParser_Arguments args);
+
+typedef struct Sts_MetaParser_ResolveArgs {
+
+} Sts_MetaParser_ResolveArgs;
+
+void Sts_MetaParser_ResolveArgs_init(Sts_MetaParser_ResolveArgs* args);
+void Sts_MetaParser_ResolveArgs_free(Sts_MetaParser_ResolveArgs* args);
+
+void_errno Sts_MetaParser_parse(MUT_BORROW(Sts_MetaDeclarationFile*) decFile, Iter iter, Sts_MetaParser_ParseArgs args);
+type_errno(Sts_MetaFile*) Sts_MetaParser_resolve(OWNER(Sts_MetaDeclarationFile) decFile, Sts_MetaParser_ResolveArgs args);
 
 
 #define PNAME Sts_MetaNamespaceDeclarationList
