@@ -53,19 +53,20 @@ type_errno(size_t) VEC_FUNCTION(calculateHeapIndex)(size_t index);
 void VEC_FUNCTION(init)(struct VEC_NAME* vec);
 #ifdef VEC_ENABLE_HEAP_ARRAY
 void VEC_FUNCTION(initByCapacity)(struct VEC_NAME* vec, size_t heapCapacity);
-void VEC_FUNCTION(initByHeapArray)(struct VEC_NAME* vec, OWNER(VEC_VALUE_TYPE*) array, size_t size, size_t capacity);
+void VEC_FUNCTION(initByHeapArray)(struct VEC_NAME* vec, owner VEC_VALUE_TYPE* array, size_t size, size_t capacity);
 void VEC_FUNCTION(initCapacity)(struct VEC_NAME* vec);
 void_errno VEC_FUNCTION(setCapacity)(struct VEC_NAME* vec, size_t heapCapacity);
 #endif
-type_errno(VEC_VALUE_TYPE*) VEC_FUNCTION(get)(struct VEC_NAME* vec, size_t index);
-type_errno(OWNER(VEC_VALUE_TYPE)) VEC_FUNCTION(set)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value);
-void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value);
-void_errno VEC_FUNCTION(add)(struct VEC_NAME* vec, OWNER(VEC_VALUE_TYPE) value);
-void_errno VEC_FUNCTION(insert)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value);
-type_errno(OWNER(VEC_VALUE_TYPE)) VEC_FUNCTION(remove)(struct VEC_NAME* vec, size_t index);
+type_errno(VEC_VALUE_TYPE*) VEC_FUNCTION(getPtr)(struct VEC_NAME* vec, size_t index);
+type_errno(VEC_VALUE_TYPE) VEC_FUNCTION(get)(struct VEC_NAME* vec, size_t index);
+type_errno(owner VEC_VALUE_TYPE) VEC_FUNCTION(set)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value);
+void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value);
+void_errno VEC_FUNCTION(add)(struct VEC_NAME* vec, owner VEC_VALUE_TYPE value);
+void_errno VEC_FUNCTION(insert)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value);
+type_errno(owner VEC_VALUE_TYPE) VEC_FUNCTION(remove)(struct VEC_NAME* vec, size_t index);
 void_errno VEC_FUNCTION(removeAndFree)(struct VEC_NAME* vec, size_t index);
 void VEC_FUNCTION(freeElements)(struct VEC_NAME* vec);
-void VEC_FUNCTION(free)(struct VEC_NAME vec);
-void VEC_FUNCTION(delete)(struct VEC_NAME* vec);
+void VEC_FUNCTION(free)(freeowner struct VEC_NAME vec);
+void VEC_FUNCTION(delete)(freeowner struct VEC_NAME* vec);
 
 #undef VEC_FUNCTION

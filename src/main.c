@@ -31,7 +31,7 @@ void test_parse() {
   if (errno != 0) {
     return;
   }
-  Iter iter = Iter_new(ViewString_by(data));
+  Iter iter = Iter_new(String_to(data));
 
 
   Sts_MetaDeclarationFile decFile;
@@ -39,7 +39,7 @@ void test_parse() {
 
   Sts_MetaParser_ParseArgs args = {
     .metadata = {
-      .filename = String_const("input.sts")
+      .filename = ConstString_ofStack("input.sts")
     }
   };
 
@@ -58,7 +58,7 @@ void test_parse() {
 
 void test_lexem_parser() {
   String string = Files_readFile(ViewString_of("input.expression"));
-  Iter iter = Iter_new(ViewString_by(string));
+  Iter iter = Iter_new(String_to(string));
 
   // Sts_MetaParser_Context ctx = (Sts_MetaParser_Context){
   //   .metaFile = null,
@@ -99,7 +99,7 @@ void test_print_json() {
 
 
   String text = String_by("\n\nHello world\nLines ln\n12 11\n\n");
-  Iter iter = Iter_new(ViewString_by(text));
+  Iter iter = Iter_new(String_to(text));
   int i = 0;
   char c; Iter_foreachChars(c, &iter) {
     if (c == '\n') i++;
@@ -116,20 +116,20 @@ void test_print_json() {
   );
   Source_updateCache(&src);
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("token"), String_by("abcdef"));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 16);
+  ConstStringMap_set(&extra, ConstString_ofStack("token"), ConstString_by("abcdef"));
 
   ErrorLog elog = (ErrorLog) {
     .v = 1,
     .severity = ErrorLogSeverity_WARNING,
-    .code = String_by("metaparser.unknownToken"),
-    .category = String_by("metaparser"),
-    .method = String_by("parseDeclarations"),
-    .message = String_by("unknown token"),
+    .code = ConstString_ofStack("metaparser.unknownToken"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = ConstString_ofStack("parseDeclarations"),
+    .message = ConstString_ofStack("unknown token"),
     .source = src,
     .excerpt = ErrorLogExcerpt_new(src),
-    .hint = String_by("replace token"),
+    .hint = ConstString_ofStack("replace token"),
     .extra = extra,
     .seq = 12,
   };

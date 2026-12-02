@@ -1,50 +1,63 @@
 #include "allocator.h"
 
-// #define NAME ...
-// #define TYPE ...
-// #define NULLV ...
-// #define FREEFUN ...
-// #define TYPEDEFS ...
+// #define LIST_NAME ...
+// #define LIST_TYPE ...
+// #define LIST_NULLV ...
+// #define LIST_FREEFUN ...
+// #define LIST_TYPEDEFS ...
 // #include "glist.c.h"
-// #undef NAME
-// #undef TYPE
-// #undef NULLV
-// #undef FREEFUN
-// #undef TYPEDEFS
+// #undef LIST_NAME
+// #undef LIST_TYPE
+// #undef LIST_NULLV
+// #undef LIST_FREEFUN
+// #undef LIST_TYPEDEFS
 
 // logic for generate names for structs
-#define LIST_FUNCTION(fun) _FUNCTION(NAME, fun)
+#define LIST_FUNCTION(fun) _FUNCTION(LIST_NAME, fun)
 
-void LIST_FUNCTION(doubleCapacity)(struct NAME* list) {
+void LIST_FUNCTION(doubleCapacity)(struct LIST_NAME* list) {
   if (list->capacity == 0) LIST_FUNCTION(setCapacity)(list, 1);
   else LIST_FUNCTION(setCapacity)(list, 2 * list->capacity);
 }
 
-void LIST_FUNCTION(init)(struct NAME* list, size_t capacity) {
+void LIST_FUNCTION(init)(struct LIST_NAME* list, size_t capacity) {
   list->size = 0;
   list->capacity = capacity;
-  list->array = (OWNER(TYPE*)) A_xloc(sizeof(TYPE)*capacity);
+  list->array = (LIST_TYPE*) A_xloc(sizeof(LIST_TYPE)*capacity);
 }
-void LIST_FUNCTION(setCapacity)(struct NAME* list, size_t capacity) {
+void LIST_FUNCTION(setCapacity)(struct LIST_NAME* list, size_t capacity) {
   if (capacity == 0) {
     A_free((void*) list->array);
     list->array = null;
   }
   else {
-    list->array = (OWNER(TYPE*)) A_xreloc((void*) list->array, sizeof(TYPE)*capacity);
+    list->array = (LIST_TYPE*) A_xreloc((void*) list->array, sizeof(LIST_TYPE)*capacity);
   }
   list->capacity = capacity;
 }
-MUT_BORROW(TYPE*) LIST_FUNCTION(add)(struct NAME* list, OWNER(TYPE) value) {
+type_errno(LIST_TYPE*) LIST_FUNCTION(get)(const struct LIST_NAME* list, size_t index) {
+  if (index >= list->size) {
+    errno = 1; return null;
+  }
+  errno = 0; return & list->array[index];
+}
+type_errno(owner LIST_TYPE) LIST_FUNCTION(set)(struct LIST_NAME* list, owner LIST_TYPE value, size_t index) {
+  if (index >= list->size) {
+    errno = 1; return LIST_NULLV;
+  }
+  LIST_TYPE oldValue = list->array[index];
+  list->array[index] = value;
+
+  errno = 0; return oldValue;
+}
+void LIST_FUNCTION(add)(struct LIST_NAME* list, owner LIST_TYPE value) {
   if (list->size == list->capacity) {
     LIST_FUNCTION(doubleCapacity)(list);
   }
   list->array[list->size] = value;
-  TYPE* ptr = &list->array[list->size];
   list->size++;
-  return ptr;
 }
-void_errno LIST_FUNCTION(insert)(struct NAME* list, OWNER(TYPE) value, size_t index) {
+void_errno LIST_FUNCTION(insert)(struct LIST_NAME* list, owner LIST_TYPE value, size_t index) {
   if (index > list->size) {
     errno = 1; return;
   }
@@ -63,44 +76,35 @@ void_errno LIST_FUNCTION(insert)(struct NAME* list, OWNER(TYPE) value, size_t in
   
   errno = 0; return;
 }
-type_errno(OWNER(TYPE)) LIST_FUNCTION(set)(struct NAME* list, OWNER(TYPE) value, size_t index) {
+type_errno(owner LIST_TYPE) LIST_FUNCTION(remove)(struct LIST_NAME* list, size_t index) {
   if (index >= list->size) {
-    errno = 1; return NULLV;
-  }
-  OWNER(TYPE) oldValue = list->array[index];
-  list->array[index] = value;
-
-  errno = 0; return oldValue;
-}
-type_errno(OWNER(TYPE)) LIST_FUNCTION(remove)(struct NAME* list, size_t index) {
-  if (index >= list->size) {
-    errno = 1; return NULLV;
+    errno = 1; return LIST_NULLV;
   }
 
-  OWNER(TYPE) value = list->array[index];
+  LIST_TYPE value = list->array[index];
   for (size_t i = index; i < list->size - 1; i++) {
     list->array[i] = list->array[i + 1];
   }
   list->size--;
   errno = 0; return value;
 }
-type_errno(MUT_BORROW(TYPE*)) LIST_FUNCTION(get)(BORROW(struct NAME*) list, size_t index) {
-  if (index >= list->size) {
-    errno = 1; return null;
-  }
-  errno = 0; return & list->array[index];
+void_errno LIST_FUNCTION(removeAndFree)(struct LIST_NAME* list, size_t index) {
+  owner LIST_TYPE oldValue = LIST_FUNCTION(remove)(list, index);
+  #ifdef LIST_FREEFUN
+    if (errno == 0) LIST_FREEFUN(&oldValue);
+  #endif
 }
-void LIST_FUNCTION(freeElements)(struct NAME* list) {
-  #ifdef FREEFUN
+void LIST_FUNCTION(freeElements)(struct LIST_NAME* list) {
+  #ifdef LIST_FREEFUN
     for (size_t i = 0; i < list->size; i++) {
-      FREEFUN(&list->array[i]);
+      LIST_FREEFUN(&list->array[i]);
     }
   #endif
 }
-void LIST_FUNCTION(free)(struct NAME* list) {
+void LIST_FUNCTION(free)(freeowner struct LIST_NAME* list) {
   A_free((void*) list->array);
 }
-void LIST_FUNCTION(delete)(struct NAME* list) {
+void LIST_FUNCTION(delete)(freeowner struct LIST_NAME* list) {
   A_free((void*) list->array);
   list->size = 0;
   list->capacity = 0;

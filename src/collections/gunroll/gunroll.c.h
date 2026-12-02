@@ -32,12 +32,11 @@ void UNROLL_FUNCTION(init)(struct UNROLL_NAME* unroll) {
   struct UNROLL_CHUNK* chunk = A_xloc(sizeof(struct UNROLL_CHUNK));
   chunk->size = 0;
   chunk->nextChunk = null;
-  chunk->prevChunk = null;
   unroll->firstChunk = chunk;
   unroll->lastChunk = chunk;
 }
 
-type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(searchChunk)(struct UNROLL_NAME* unroll, size_t index, size_t* const retMinIndex) {
+type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(searchChunk)(struct UNROLL_NAME* unroll, size_t index, size_t* retMinIndex, struct UNROLL_CHUNK** retPrevChunk) {
   if (index >= unroll->size) {
     errno = 1; return null;
   }
@@ -53,6 +52,7 @@ type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(searchChunk)(struct UNROLL_NAME
       errno = 0; return chunk;
     }
     *retMinIndex = maxIndex;
+    *retPrevChunk = chunk;
   }
   errno = 1; return null;
 }
@@ -60,29 +60,34 @@ struct UNROLL_CHUNK* UNROLL_FUNCTION(addChunk)(struct UNROLL_NAME* unroll) {
   struct UNROLL_CHUNK* chunk = A_xloc(sizeof(struct UNROLL_CHUNK));
   chunk->size = 0;
   chunk->nextChunk = null;
-  chunk->prevChunk = unroll->lastChunk;
   unroll->lastChunk->nextChunk = chunk;
   unroll->chunksCount++;
   return chunk;
 }
 
-type_errno(UNROLL_VALUE_TYPE*) UNROLL_FUNCTION(get)(struct UNROLL_NAME* unroll, size_t index) {
+type_errno(UNROLL_VALUE_TYPE*) UNROLL_FUNCTION(getPtr)(struct UNROLL_NAME* unroll, size_t index) {
   size_t minIndex = 0;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex, &prevChunk);
   if (errno == 1) return null;
   errno = 0; return &chunk->data[index - minIndex];
 }
-type_errno(OWNER(UNROLL_VALUE_TYPE)) UNROLL_FUNCTION(set)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value) {
+type_errno(UNROLL_VALUE_TYPE) UNROLL_FUNCTION(get)(struct UNROLL_NAME* unroll, size_t index) {
+  return *UNROLL_FUNCTION(getPtr(unroll, index));
+}
+type_errno(owner UNROLL_VALUE_TYPE) UNROLL_FUNCTION(set)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value) {
   size_t minIndex = 0;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex, &prevChunk);
   if (errno == 1) return UNROLL_VALUE_NULLV;
-  OWNER(UNROLL_VALUE_TYPE) oldValue = chunk->data[index - minIndex];
+  owner UNROLL_VALUE_TYPE oldValue = chunk->data[index - minIndex];
   chunk->data[index - minIndex] = value;
   errno = 0; return oldValue;
 }
-void_errno UNROLL_FUNCTION(setAndFree)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value) {
+void_errno UNROLL_FUNCTION(setAndFree)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value) {
   size_t minIndex = 0;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &minIndex, &prevChunk);
   if (errno == 1) return;
   #ifdef UNROLL_VALUE_FREEFUN
     UNROLL_VALUE_FREEFUN(&chunk->data[index - minIndex]);
@@ -90,11 +95,11 @@ void_errno UNROLL_FUNCTION(setAndFree)(struct UNROLL_NAME* unroll, size_t index,
   chunk->data[index - minIndex] = value;
   errno = 0; return;
 }
-void_errno UNROLL_FUNCTION(add)(struct UNROLL_NAME* unroll, OWNER(UNROLL_VALUE_TYPE) value) {
+void_errno UNROLL_FUNCTION(add)(struct UNROLL_NAME* unroll, owner UNROLL_VALUE_TYPE value) {
   struct UNROLL_CHUNK* chunk = unroll->lastChunk;
-  while (chunk->size == 0 && chunk != unroll->firstChunk) { // TODO: remove loop, if this have by contract
-    chunk = chunk->prevChunk;
-  }
+  // while (chunk->size == 0 && chunk != unroll->firstChunk) { // TODO: remove loop, if this have by contract
+  //   chunk = chunk->prevChunk;
+  // }
   if (chunk->size == UNROLL_CHUNK_SIZE) {
     chunk = chunk->nextChunk;
     if (chunk == null) chunk = UNROLL_FUNCTION(addChunk)(unroll);
@@ -103,9 +108,10 @@ void_errno UNROLL_FUNCTION(add)(struct UNROLL_NAME* unroll, OWNER(UNROLL_VALUE_T
   chunk->size++;
   unroll->size++;
 }
-void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value) {
+void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value) {
   size_t retMinIndex;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex, &prevChunk);
   if (errno != 0) {
     if (index == unroll->size) {
       UNROLL_FUNCTION(add)(unroll, value);
@@ -114,7 +120,7 @@ void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, OWN
     return;
   }
   if (chunk->size == UNROLL_CHUNK_SIZE) {
-    OWNER(UNROLL_VALUE_TYPE) shiftingValue = chunk->data[UNROLL_CHUNK_SIZE-1];
+    owner UNROLL_VALUE_TYPE shiftingValue = chunk->data[UNROLL_CHUNK_SIZE-1];
     struct UNROLL_CHUNK* shiftingChunk = chunk->nextChunk;
     while (shiftingChunk != null) {
       if (shiftingChunk->size == UNROLL_CHUNK_SIZE) {
@@ -139,18 +145,20 @@ void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, OWN
   unroll->size++;
   errno = 0; return;
 }
-type_errno(OWNER(UNROLL_VALUE_TYPE)) UNROLL_FUNCTION(remove)(struct UNROLL_NAME* unroll, size_t index) {
+type_errno(owner UNROLL_VALUE_TYPE) UNROLL_FUNCTION(remove)(struct UNROLL_NAME* unroll, size_t index) {
   size_t retMinIndex;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex, &prevChunk);
   if (errno != 0) return UNROLL_VALUE_NULLV;
-  OWNER(UNROLL_VALUE_TYPE) oldValue = chunk->data[index - retMinIndex];
+  owner UNROLL_VALUE_TYPE oldValue = chunk->data[index - retMinIndex];
   Utils_remove(chunk->data, index - retMinIndex, chunk->size);
   chunk->size--;
   return oldValue;
 }
 void_errno UNROLL_FUNCTION(removeAndFree)(struct UNROLL_NAME* unroll, size_t index) {
   size_t retMinIndex;
-  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex);
+  struct UNROLL_CHUNK* prevChunk = null;
+  type_errno(struct UNROLL_CHUNK*) chunk = UNROLL_FUNCTION(searchChunk)(unroll, index, &retMinIndex, &prevChunk);
   if (errno != 0) return;
   #ifdef UNROLL_VALUE_FREEFUN
     UNROLL_VALUE_FREEFUN(&chunk->data[index - retMinIndex]);
@@ -159,8 +167,7 @@ void_errno UNROLL_FUNCTION(removeAndFree)(struct UNROLL_NAME* unroll, size_t ind
   chunk->size--;
   unroll->size--;
   if (chunk->size == 0) {
-    chunk->prevChunk->nextChunk = chunk->nextChunk;
-    chunk->nextChunk->prevChunk = chunk->prevChunk;
+    prevChunk->nextChunk = chunk->nextChunk;
     A_free(chunk);
     unroll->chunksCount--;
   }
@@ -223,14 +230,14 @@ void UNROLL_FUNCTION(freeElements)(struct UNROLL_NAME* unroll) {
     }
   #endif
 }
-void UNROLL_FUNCTION(free)(struct UNROLL_NAME* unroll) {
+void UNROLL_FUNCTION(free)(freeowner struct UNROLL_NAME* unroll) {
   struct UNROLL_CHUNK* chunk = unroll->firstChunk;
   while (chunk != null) {
     A_free(chunk);
     chunk = chunk->nextChunk;
   }
 }
-void UNROLL_FUNCTION(delete)(struct UNROLL_NAME* unroll) {
+void UNROLL_FUNCTION(delete)(freeowner struct UNROLL_NAME* unroll) {
   UNROLL_FUNCTION(free)(unroll);
   unroll->size = 0;
   unroll->chunksCount = 0;

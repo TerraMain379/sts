@@ -31,8 +31,7 @@
 
 
 struct UNROLL_CHUNK {
-  MUT_WEAK(struct UNROLL_CHUNK*) nextChunk;
-  MUT_WEAK(struct UNROLL_CHUNK*) prevChunk;
+  weak struct UNROLL_CHUNK* nextChunk;
   size_t size;
   UNROLL_VALUE_TYPE data[UNROLL_CHUNK_SIZE];
 };
@@ -47,21 +46,22 @@ struct UNROLL_NAME {
 
 void UNROLL_FUNCTION(init)(struct UNROLL_NAME* unroll);
 
-type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(searchChunk)(struct UNROLL_NAME* unroll, size_t index, size_t* const retMinIndex);
+type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(searchChunk)(struct UNROLL_NAME* unroll, size_t index, size_t* const retMinIndex, struct UNROLL_CHUNK** retPrevChunk);
 type_errno(struct UNROLL_CHUNK*) UNROLL_FUNCTION(addChunk)(struct UNROLL_NAME* unroll);
 
-type_errno(UNROLL_VALUE_TYPE*) UNROLL_FUNCTION(get)(struct UNROLL_NAME* unroll, size_t index);
-type_errno(OWNER(UNROLL_VALUE_TYPE)) UNROLL_FUNCTION(set)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value);
-void_errno UNROLL_FUNCTION(setAndFree)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value);
-void_errno UNROLL_FUNCTION(add)(struct UNROLL_NAME* unroll, OWNER(UNROLL_VALUE_TYPE) value);
-void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, OWNER(UNROLL_VALUE_TYPE) value);
-type_errno(OWNER(UNROLL_VALUE_TYPE)) UNROLL_FUNCTION(remove)(struct UNROLL_NAME* vec, size_t index);
+type_errno(UNROLL_VALUE_TYPE*) UNROLL_FUNCTION(getPtr)(struct UNROLL_NAME* unroll, size_t index);
+type_errno(UNROLL_VALUE_TYPE) UNROLL_FUNCTION(get)(struct UNROLL_NAME* unroll, size_t index);
+type_errno(owner UNROLL_VALUE_TYPE) UNROLL_FUNCTION(set)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value);
+void_errno UNROLL_FUNCTION(setAndFree)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value);
+void_errno UNROLL_FUNCTION(add)(struct UNROLL_NAME* unroll, owner UNROLL_VALUE_TYPE value);
+void_errno UNROLL_FUNCTION(insert)(struct UNROLL_NAME* unroll, size_t index, owner UNROLL_VALUE_TYPE value);
+type_errno(owner UNROLL_VALUE_TYPE) UNROLL_FUNCTION(remove)(struct UNROLL_NAME* vec, size_t index);
 void_errno UNROLL_FUNCTION(removeAndFree)(struct UNROLL_NAME* vec, size_t index);
 
 void UNROLL_FUNCTION(compact)(struct UNROLL_NAME* unroll);
 void UNROLL_FUNCTION(freeElements)(struct UNROLL_NAME* unroll);
-void UNROLL_FUNCTION(free)(struct UNROLL_NAME* unroll);
-void UNROLL_FUNCTION(delete)(struct UNROLL_NAME* unroll);
+void UNROLL_FUNCTION(free)(freeowner struct UNROLL_NAME* unroll);
+void UNROLL_FUNCTION(delete)(freeowner struct UNROLL_NAME* unroll);
 
 
 #undef UNROLL_FUNCTION

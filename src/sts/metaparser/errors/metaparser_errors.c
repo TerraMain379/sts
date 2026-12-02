@@ -13,16 +13,16 @@ static void_stop _end_err(Context* ctx) {
 void_stop Errors_metaparser_unknownToken(Context* ctx, Source src) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("unknownToken"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = String_const("unknown token"),
+    .code = ConstString_ofStack("unknownToken"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = ConstString_ofStack("unknown token"),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,
@@ -46,16 +46,16 @@ void_stop Errors_metaparser_tokenNotAvailableHere(CONTEXT* ctx, Source src, View
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("tokenNotAvailableHere"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = StringBuilder_take(&messageBuilder),
+    .code = ConstString_ofStack("tokenNotAvailableHere"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = String_toConst(StringBuilder_take(&messageBuilder)),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,
@@ -80,16 +80,16 @@ void_stop Errors_metaparser_anotherTokenExpected(Context* ctx, Source src, ViewS
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("anotherTokenExpected"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("anotherTokenExpected"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,
@@ -117,21 +117,21 @@ void_stop Errors_metaparser_invalidName(Context* ctx, Source src, ViewString inv
     StringBuilder_addChar(&message, '`');
   }
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("expectedName"), String_copy(expectedName));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 1);
+  ConstStringMap_set(&extra, ConstString_ofStack("expectedName"), ConstString_copy(expectedName));
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("invalidName"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("invalidName"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
+    .hint = (ConstString) {0},
     .extra = extra,
     .exist = {
       .method = false,
@@ -151,16 +151,16 @@ void_stop Errors_metaparser_invalidName(Context* ctx, Source src, ViewString inv
 void_stop Errors_metaparser_unexpectedEnd(Context* ctx, Source src) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("unexpectedEnd"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = (String) {0},
+    .code = ConstString_ofStack("unexpectedEnd"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = (ConstString) {0},
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = false,
@@ -185,22 +185,22 @@ void_stop Errors_metaparser_cyclicExpanding(Context* ctx, Source src, ViewString
   StringBuilder_addString(&message, expandingZoneName);
   StringBuilder_addChar(&message, '`');
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("zoneName"), String_copy(zoneName));
-  StringMap_set(&extra, ViewString_of("expandingZoneName"), String_copy(expandingZoneName));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 1);
+  ConstStringMap_set(&extra, ConstString_ofStack("zoneName"), ConstString_copy(zoneName));
+  ConstStringMap_set(&extra, ConstString_ofStack("expandingZoneName"), ConstString_copy(expandingZoneName));
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("cyclicExpanding"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("cyclicExpanding"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
+    .hint = (ConstString) {0},
     .extra = extra,
     .exist = {
       .method = false,
@@ -220,16 +220,16 @@ void_stop Errors_metaparser_cyclicExpanding(Context* ctx, Source src, ViewString
 void_stop Errors_metaparser_expressionWasAwaitingOperator(Context* ctx, Source srcExpression, Source srcLexem) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("expressionWasAwaitingOperator"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = (String) {0},
+    .code = ConstString_ofStack("expressionWasAwaitingOperator"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = (ConstString) {0},
     .source = srcLexem,
     .source1 = srcExpression,
     .excerpt = ErrorLogExcerpt_new(srcLexem),
     .excerpt1 = ErrorLogExcerpt_new(srcExpression),
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = false,
@@ -248,16 +248,16 @@ void_stop Errors_metaparser_expressionWasAwaitingOperator(Context* ctx, Source s
 void_stop Errors_metaparser_expressionWasAwaitingOperand(Context* ctx, Source srcExpression, Source srcLexem) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("expressionWasAwaitingOperand"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = (String) {0},
+    .code = ConstString_ofStack("expressionWasAwaitingOperand"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = (ConstString) {0},
     .source = srcLexem,
     .source1 = srcExpression,
     .excerpt = ErrorLogExcerpt_new(srcLexem),
     .excerpt1 = ErrorLogExcerpt_new(srcExpression),
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = false,
@@ -276,16 +276,16 @@ void_stop Errors_metaparser_expressionWasAwaitingOperand(Context* ctx, Source sr
 void_stop Errors_metaparser_expressionWasAwaitingSubexpression(CONTEXT* ctx, Source srcExpression, Source srcPrevLexem) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("expressionWasAwaitingSubexpression"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = (String) {0},
+    .code = ConstString_ofStack("expressionWasAwaitingSubexpression"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = (ConstString) {0},
     .source = srcPrevLexem,
     .source1 = srcExpression,
     .excerpt = ErrorLogExcerpt_new(srcPrevLexem),
     .excerpt1 = ErrorLogExcerpt_new(srcExpression),
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = false,
@@ -304,16 +304,16 @@ void_stop Errors_metaparser_expressionWasAwaitingSubexpression(CONTEXT* ctx, Sou
 void_stop Errors_metaparser_emptyExpression(CONTEXT* ctx, Source src) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("emptyExpression"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = (String) {0},
+    .code = ConstString_ofStack("emptyExpression"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = (ConstString) {0},
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = false,
@@ -333,16 +333,16 @@ void_stop Errors_metaparser_emptyExpression(CONTEXT* ctx, Source src) {
 void Warnings_metaparser_unknownToken(CONTEXT* ctx, Source src) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_WARNING,
-    .code = String_by("unknownToken"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = String_const("unknown token"),
+    .code = ConstString_ofStack("unknownToken"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = ConstString_ofStack("unknown token"),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,
@@ -367,16 +367,16 @@ void Warnings_metaparser_redefiningRegex(CONTEXT* ctx, Source src, ViewString re
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_WARNING,
-    .code = String_by("redefiningRegex"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("redefiningRegex"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,
@@ -395,16 +395,16 @@ void Warnings_metaparser_redefiningRegex(CONTEXT* ctx, Source src, ViewString re
 void Warnings_metaparser_redefiningMainZone(CONTEXT* ctx, Source src, ViewString zoneName) {
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_WARNING,
-    .code = String_by("redefiningRegex"),
-    .category = String_by("metaparser"),
-    .method = (String) {0},
-    .message = String_const("unknown token"),
+    .code = ConstString_ofStack("redefiningRegex"),
+    .category = ConstString_ofStack("metaparser"),
+    .method = (ConstString) {0},
+    .message = ConstString_ofStack("unknown token"),
     .source = src,
     .source1 = (Source) {0},
     .excerpt = ErrorLogExcerpt_new(src),
     .excerpt1 = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
-    .extra = (StringMap) {0},
+    .hint = (ConstString) {0},
+    .extra = (ConstStringMap) {0},
     .exist = {
       .method = false,
       .message = true,

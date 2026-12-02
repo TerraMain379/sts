@@ -12,7 +12,7 @@ inline void Utils_memcpy(void* dest, const void* src, size_t len) {
 inline void Utils_memset(void* ptr, int value, size_t length) {
   memset(ptr, value, length);
 }
-void_errno Utils_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) src, const size_t srcSize) {
+void_errno Utils_strcpy(char* dest, size_t destSize, const char* src, const size_t srcSize) {
   if (dest == null || src == null) {
     errno = 1; return;
   }
@@ -31,10 +31,14 @@ void_errno Utils_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) s
   }
   errno = 0; return;
 }
-int Utils_atoi(BORROW(char*) string) {
+int Utils_atoi(const char* string) {
   return atoi(string);
 }
-type_errno(long) Utils_strtol(BORROW(char*) string, int basis, char** retEndPtr) {
+type_errno(long) Utils_strtol(const char* string, int basis, char** retEndPtr) {
   errno = 0;
   return strtol(string, retEndPtr, basis);
+}
+size_t Utils_getLen(const char* str) {
+  if (!str) return 0;
+  return strlen(str);
 }

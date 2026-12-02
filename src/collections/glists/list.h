@@ -1,15 +1,15 @@
 #pragma once
 
-#define NAME List
-#define TYPE void*
-#define NULLV 0
-#undef FREEFUN
-#define TYPEDEFS 1
+#define LIST_NAME List
+#define LIST_TYPE void*
+#define LIST_NULLV 0
+#undef LIST_FREEFUN
+#define LIST_TYPEDEFS 1
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef TYPEDEFS
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_TYPEDEFS
 
 #include "prints.h"
 dec_prints(List);

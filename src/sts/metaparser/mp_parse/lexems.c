@@ -201,15 +201,15 @@ void Lexem_free(Lexem* lexem) {
   Source_free(&lexem->src);
 }
 
-#define NAME Lexems
-#define TYPE Lexem
-#define NULLV (Lexem) {0}
-#define FREEFUN Lexem_free
+#define LIST_NAME Lexems
+#define LIST_TYPE Lexem
+#define LIST_NULLV (Lexem) {0}
+#define LIST_FREEFUN Lexem_free
 #include "glist.c.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
 
 
 Lexem parseLexems_string(Sts_MetaParser_Context* ctx);
@@ -250,7 +250,7 @@ Lexems Lexems_parseLexems(Sts_MetaParser_Context* ctx, Lexems_ParseSettings sett
     }
     else if (c == '\0') {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIters(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &startIterClone,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
         iter,
@@ -263,7 +263,7 @@ Lexems Lexems_parseLexems(Sts_MetaParser_Context* ctx, Lexems_ParseSettings sett
     }
   }
   *retExpressionSource = Source_byIters(
-    ViewString_by(ctx->filename),
+    ConstString_to(ctx->filename),
     &startIterClone, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
     iter, SPD_new2(SPDMode_CURR_CHAR)
   );
@@ -275,7 +275,7 @@ Lexem parseLexems_name(Sts_MetaParser_Context* ctx, Lexems_ParseSettings setting
 
   String name = Utils_Iter_readName(ctx);
 
-  ViewString vname = ViewString_by(name);
+  ViewString vname = String_to(name);
   LexemType type = LexemType_NULL;
   bool restrictValue = true;
   if (ViewStrings_equals(vname, ViewString_of("if"))) {
@@ -302,14 +302,14 @@ Lexem parseLexems_name(Sts_MetaParser_Context* ctx, Lexems_ParseSettings setting
   if (type != LexemType_NULL) {
     if (!restrictValue) {
       Errors_metaparser_tokenNotAvailableHere(ctx, Source_byIter(
-        ViewString_by(ctx->filename), &ctx->iter, SPD_new2_double(SPDMode_CURR_CHAR)
+        ConstString_to(ctx->filename), &ctx->iter, SPD_new2_double(SPDMode_CURR_CHAR)
       ), ViewString_of("ASSIGN operator is disabled here"));
       non_call_return (Lexem) {};
     }
     return (Lexem) {
       .type = type,
       .src = Source_byIters(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
         &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
       ),
@@ -344,12 +344,12 @@ Lexem parseLexems_name(Sts_MetaParser_Context* ctx, Lexems_ParseSettings setting
       type_errno(name) = Utils_Iter_readName(ctx);
       if (errno != 0) {
         Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-          ViewString_by(ctx->filename),
+          ConstString_to(ctx->filename),
           iter, SPD_new2_double(SPDMode_CURR_CHAR)
         ), ViewString_of("<name>"));
         non_call_return (Lexem) {};
       }
-      vname = ViewString_by(name);
+      vname = String_to(name);
     }
     else break;
   } while (true);
@@ -360,7 +360,7 @@ Lexem parseLexems_name(Sts_MetaParser_Context* ctx, Lexems_ParseSettings setting
       .decValue = leftValue
     },
     .src = Source_byIters(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
       &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
     ),
@@ -375,7 +375,7 @@ Lexem parseLexems_number(Sts_MetaParser_Context* ctx) {
   decValue.type = Sts_MetaDeclarationValueType_NUMBER;
   decValue.value.number = number;
   Source lexemSrc = Source_byIters(
-    ViewString_by(ctx->filename),
+    ConstString_to(ctx->filename),
     &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
     &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
   );
@@ -397,7 +397,7 @@ Lexem parseLexems_string(Sts_MetaParser_Context* ctx) {
   decValue.value.string = string;
 
   Source lexemSrc = Source_byIters(
-    ViewString_by(ctx->filename),
+    ConstString_to(ctx->filename),
     &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
     &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
   );
@@ -573,13 +573,13 @@ Lexem parseLexems_operator(Sts_MetaParser_Context* ctx, Lexems_ParseSettings set
   }
   else {
     Errors_metaparser_unknownToken(ctx, Source_byIter(
-      ViewString_by(ctx->filename), &ctx->iter, SPD_new2_double(SPDMode_CURR_CHAR)
+      ConstString_to(ctx->filename), &ctx->iter, SPD_new2_double(SPDMode_CURR_CHAR)
     ));
     non_call_return (Lexem) {};
   }
 
   Source lexemSrc = Source_byIters(
-    ViewString_by(ctx->filename),
+    ConstString_to(ctx->filename),
     &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
     &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
   );
@@ -591,7 +591,7 @@ Lexem parseLexems_operator(Sts_MetaParser_Context* ctx, Lexems_ParseSettings set
 
   tokenNotAvailableHere: {
     Source lexemSrc = Source_byIters(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &startIterClone, SPD_new2(SPDMode_CURR_CHAR),
       &ctx->iter, SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
     );
@@ -604,7 +604,7 @@ Lexem parseLexems_operator(Sts_MetaParser_Context* ctx, Lexems_ParseSettings set
 
     Errors_metaparser_tokenNotAvailableHere(
       ctx, lexemSrc, 
-      ViewString_by(reason)
+      String_to(reason)
     );
     non_call_return (Lexem) {};
   }

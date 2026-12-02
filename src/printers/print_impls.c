@@ -18,8 +18,22 @@ dec_print_json(StringList) {
 }
 
 
+#include "viewstringmap.h"
+#include "conststringmap.h"
 #include "stringmap.h"
 
+dec_print(ViewStringMap) {
+  print_gmap(ViewStringMap, ViewString,,&);
+}
+dec_print_json(ViewStringMap) {
+  print_json_gmap(ViewStringMap, ViewString,,&);
+}
+dec_print(ConstStringMap) {
+  print_gmap(ConstStringMap, ConstString,,&);
+}
+dec_print_json(ConstStringMap) {
+  print_json_gmap(ConstStringMap, ConstString,,&);
+}
 dec_print(StringMap) {
   print_gmap(StringMap, String,,&);
 }

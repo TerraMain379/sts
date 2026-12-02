@@ -26,7 +26,7 @@
   StringBuilder_addChar(&builder, ':'); \
   StringBuilder_addChar(&builder, ' '); \
   value = type##_print(valuePrefix input->param, depth+1); \
-  StringBuilder_addString(&builder, ViewString_by(value)); \
+  StringBuilder_addString(&builder, String_to(value)); \
   String_free(&value); \
 
 #define print_field_value(type, param) _print_field(type, param, &)
@@ -67,13 +67,15 @@
     StringBuilder_addChar(&builder, '\n'); \
     StringBuilder_addString(&builder, tabs); \
     StringBuilder_addString(&builder, arrayPrefix); \
-    StringBuilder_addString(&builder, ViewString_by(value)); \
+    StringBuilder_addString(&builder, String_to(value)); \
     String_free(&value); \
   } \
   print_struct_return; \
 
 #define print_gmap(type, etype, type_postfix, value_prefix) \
   print_struct_init; \
+  StringBuilder_addCharBuffer(&builder, "invalid printer"); /* TODO: */ \
+  /* \
   type##_element* element = input->first; \
   while (element != null) { \
     const etype type_postfix elementValue = element->value; \
@@ -81,13 +83,14 @@
     StringBuilder_addChar(&builder, '\n'); \
     StringBuilder_addString(&builder, tabs); \
     StringBuilder_addChar(&builder, '"'); \
-    StringBuilder_addString(&builder, ViewString_by(element->key)); \
+    StringBuilder_addString(&builder, String_to(element->key)); \
     StringBuilder_addChar(&builder, '"'); \
     StringBuilder_addChar(&builder, ':'); \
     StringBuilder_addChar(&builder, ' '); \
-    StringBuilder_addString(&builder, ViewString_by(value)); \
+    StringBuilder_addString(&builder, String_to(value)); \
     String_free(&value); \
     element = element->next; \
   } \
+  */ \
   print_struct_return; \
 

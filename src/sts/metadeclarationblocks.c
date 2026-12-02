@@ -25,7 +25,7 @@ Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byNumber(double number) {
     .value = { .number = number },
   };
 }
-Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byExpression(OWNER(Sts_MetaDeclarationExpression*) expression) {
+Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byExpression(owner Sts_MetaDeclarationExpression* expression) {
   return (Sts_MetaDeclarationValue) {
     .type = Sts_MetaDeclarationValueType_EXPRESSION,
     .value = { .expression = expression },
@@ -46,7 +46,7 @@ void Sts_MetaDeclarationValue_initByString(Sts_MetaDeclarationValue* decValue, S
 void Sts_MetaDeclarationValue_initByNumber(Sts_MetaDeclarationValue* decValue, double number) {
   *decValue = Sts_MetaDeclarationValue_byNumber(number);
 }
-void Sts_MetaDeclarationValue_initByExpression(Sts_MetaDeclarationValue* decValue, OWNER(Sts_MetaDeclarationExpression*) expression) {
+void Sts_MetaDeclarationValue_initByExpression(Sts_MetaDeclarationValue* decValue, Sts_MetaDeclarationExpression* expression) {
   *decValue = Sts_MetaDeclarationValue_byExpression(expression);
 }
 void Sts_MetaDeclarationValue_initByLinkName(Sts_MetaDeclarationValue* decValue, String linkName) {
@@ -156,7 +156,7 @@ void Sts_MetaDeclarationExtendElement_free(Sts_MetaDeclarationExtendElement* dec
   Sts_MetaDeclarationValueList_free(&decName->linksValues);
 }
 
-void Sts_MetaDeclarationHead_init(Sts_MetaDeclarationHead* head, OWNER(Sts_MetaDeclarationValue) name) {
+void Sts_MetaDeclarationHead_init(Sts_MetaDeclarationHead* head, owner Sts_MetaDeclarationValue name) {
   head->name = name;
   StringList_init(&head->linkNames, 1);
   Sts_MetaDeclarationExtendElementList_init(&head->extenders, 1);
@@ -171,7 +171,7 @@ void Sts_MetaDeclarationHead_free(Sts_MetaDeclarationHead* head) {
   Sts_MetaDeclarationExtendElementList_free(&head->extenders);
 }
 
-void Sts_MetaElementDeclaration_init(Sts_MetaElementDeclaration* elementDec, OWNER(Sts_MetaDeclarationValue) name, Sts_MetaElementDeclarationType type) {
+void Sts_MetaElementDeclaration_init(Sts_MetaElementDeclaration* elementDec, owner Sts_MetaDeclarationValue name, Sts_MetaElementDeclarationType type) {
   Sts_MetaDeclarationHead_init(&elementDec->head, name);
   elementDec->type = type;
   Sts_MetaLineDeclarationList_init(&elementDec->lineDeclarations, 8);
@@ -182,7 +182,7 @@ void Sts_MetaElementDeclaration_free(Sts_MetaElementDeclaration* elementDec) {
   Sts_MetaLineDeclarationList_free(&elementDec->lineDeclarations);
 }
 
-void Sts_MetaNamespaceDeclaration_init(Sts_MetaNamespaceDeclaration* namespaceDec, OWNER(Sts_MetaDeclarationValue) name) {
+void Sts_MetaNamespaceDeclaration_init(Sts_MetaNamespaceDeclaration* namespaceDec, owner Sts_MetaDeclarationValue name) {
   Sts_MetaDeclarationHead_init(&namespaceDec->head, name);
   Sts_MetaDeclarations_init(&namespaceDec->declarations, 8);
 }
@@ -230,7 +230,7 @@ void Sts_MetaDeclarationFile_init(Sts_MetaDeclarationFile* decFile) {
     .isGeneric = false,
     .isGhost = false,
   };
-  StringMap_init(&decFile->regexes);
+  StringMap_init(&decFile->regexes, 256);
   decFile->mainZone = (Sts_MetaDeclarationValue) {0};
 }
 void Sts_MetaDeclarationFile_free(Sts_MetaDeclarationFile* decFile) {

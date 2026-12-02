@@ -1,16 +1,16 @@
 #pragma once
 
-#define NAME StringMap
-#define TYPE String
-#define NULLV (String){0}
-#define FREEFUN String_free
-#define TYPEDEFS 1
+#define MAP_NAME StringMap
+#define MAP_TYPE String
+#define MAP_NULLV (String){0}
+#define MAP_FREEFUN String_free
+#define MAP_TYPEDEFS true
 #include "gmap.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
-#undef TYPEDEFS
+#undef MAP_NAME
+#undef MAP_TYPE
+#undef MAP_NULLV
+#undef MAP_FREEFUN
+#undef MAP_TYPEDEFS
 
 #include "prints.h"
 dec_prints(StringMap);

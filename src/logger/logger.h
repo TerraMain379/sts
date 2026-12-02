@@ -2,7 +2,7 @@
 
 #include "sources.h"
 #include "prints.h"
-#include "stringmap.h"
+#include "conststringmap.h"
 
 #define ERRORLOG_OUTPUT_VERSION 1
 
@@ -14,8 +14,8 @@ typedef enum ErrorLogSeverity {
 dec_print_json(ErrorSeverity);
 
 typedef struct ErrorLogExcerpt {
-  String copy;
-  String line;
+  ConstString copy;
+  ConstString line;
   long shift;
 } ErrorLogExcerpt;
 dec_print_json(ErrorLogExcerpt);
@@ -26,16 +26,16 @@ void ErrorLogExcerpt_free(ErrorLogExcerpt* excerpt);
 typedef struct ErrorLog {
   int v;
   ErrorSeverity severity;
-  String code;
-  String category;
-  String method;
-  String message;
+  ConstString code;
+  ConstString category;
+  ConstString method;
+  ConstString message;
   Source source;
   Source source1;
   ErrorLogExcerpt excerpt;
   ErrorLogExcerpt excerpt1;
-  String hint;
-  StringMap extra;
+  ConstString hint;
+  ConstStringMap extra;
   int seq;
   struct {
     bool method : 1;
@@ -62,13 +62,13 @@ typedef enum LogType {
 typedef struct Log {
   LogType type;
   union {
-    String message; // valid json value
-    OWNER(ErrorLog) errorLog;
+    ConstString message; // valid json value
+    ErrorLog errorLog;
   } value;
 } Log;
 
-Log Log_byMessage(String message);
-Log Log_byErrorLog(OWNER(ErrorLog) errorLog);
-void Log_send(BORROW(Log) log);
-void Log_free(Log* log);
-void Log_sendMessage(String message);
+Log Log_byMessage(ConstString message);
+Log Log_byErrorLog(owner ErrorLog errorLog);
+void Log_send(const Log log);
+void Log_free(freeowner Log* log);
+void Log_sendMessage(ConstString message);

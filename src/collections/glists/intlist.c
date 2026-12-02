@@ -1,12 +1,12 @@
 #include "intlist.h"
 
-#define NAME IntList
-#define TYPE int
-#define NULLV 0
-#undef FREEFUN
-#define TYPEDEFS 1
+#define LIST_NAME IntList
+#define LIST_TYPE int
+#define LIST_NULLV 0
+#undef LIST_FREEFUN
+#define LIST_TYPEDEFS 1
 #include "glist.c.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef TYPEDEFS
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_TYPEDEFS

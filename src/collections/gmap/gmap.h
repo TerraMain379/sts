@@ -1,55 +1,47 @@
-#include "utils.h"
 #include "strings.h"
 
-// #define NAME ...
-// #define TYPE ...
-// #define NULLV ...
-// #define FREEFUN ...
-// #define TYPEDEFS ...
+// #define MAP_NAME ...
+// #define MAP_TYPE ...
+// #define MAP_NULLV ...
+// #define MAP_FREEFUN ...
+// #define MAP_TYPEDEFS ...
 // #include "gmap.h"
-// #undef NAME
-// #undef TYPE
-// #undef NULLV
-// #undef FREEFUN
-// #undef TYPEDEFS
+// #undef MAP_NAME
+// #undef MAP_TYPE
+// #undef MAP_NULLV
+// #undef MAP_FREEFUN
+// #undef MAP_TYPEDEFS
 
-// logic for generate names for structs
-#define ELEMENT CONCAT(NAME, element)
-#define MAP_FUNCTION(fun) _FUNCTION(NAME, fun)
-
-#if TYPEDEFS
-  typedef struct NAME NAME;
-  typedef struct ELEMENT ELEMENT;
+#define ASOC_NAME MAP_NAME
+#define ASOC_VALUE_TYPE MAP_TYPE
+#define ASOC_VALUE_NULLV MAP_NULLV
+#ifdef MAP_FREEFUN
+  #define ASOC_VALUE_FREEFUN MAP_FREEFUN
+#else
+  #undef ASOC_VALUE_FREEFUN
 #endif
-
-// gmap
-struct NAME {
-  size_t size;
-  OWNER(struct ELEMENT*) first;
-  MUT_WEAK(struct ELEMENT*) last;
-};
-
-// gmap_element
-struct ELEMENT {
-  OWNER(String) key;
-  int hash;
-  OWNER(TYPE) value;
-  OWNER(struct ELEMENT*) next;
-};
-
-int MAP_FUNCTION(getHash)(BORROW(char*) key);
-
-void MAP_FUNCTION(init)(struct NAME* map);
-MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElementByHash)(BORROW(struct NAME*) map, int hash);
-MUT_WEAK(struct ELEMENT*) MAP_FUNCTION(getElement)(BORROW(struct NAME*) map, BORROW(ViewString) key);
-type_errno(TYPE*) MAP_FUNCTION(get)(BORROW(struct NAME*) map, BORROW(ViewString) key);
-bool MAP_FUNCTION(contains)(BORROW(struct NAME*) map, BORROW(ViewString) key);
-type_errno(OWNER(TYPE)) MAP_FUNCTION(set)(struct NAME* map, BORROW(ViewString) key, OWNER(TYPE) value);
-type_errno(OWNER(TYPE)) MAP_FUNCTION(setByOwnKey)(struct NAME* map, OWNER(String) key, OWNER(TYPE) value);
-type_errno(OWNER(TYPE)) MAP_FUNCTION(remove)(struct NAME* map, BORROW(ViewString) key);
-void MAP_FUNCTION(freeElements)(struct NAME* map);
-void MAP_FUNCTION(free)(struct NAME* map);
-void MAP_FUNCTION(delete)(struct NAME* map);
-
-#undef ELEMENT
-#undef FUNCTION
+#define ASOC_KEY_TYPE ConstString
+#define ASOC_KEY_NULLV (ConstString) {0}
+#define ASOC_KEY_FREEFUN ConstString_free
+#define ASOC_KEY_HASHFUN GMAP_getHash // [-]
+#define ASOC_KEY_EQLSFUN ConstStrings_equals
+#define ASOC_KEY_COPYFUN ConstString_copyConstString
+#define ASOC_TYPEDEFS MAP_TYPEDEFS
+#define ASOC_VALUE_BEFORE_KEY false
+#define ASOC_ONLY_2_POW_CAPACITY false
+#define ASOC_PREPARE_ELEMENT_IN_BUCKET false
+#include "gasoc.h"
+#undef ASOC_NAME
+#undef ASOC_VALUE_TYPE
+#undef ASOC_VALUE_NULLV
+#undef ASOC_VALUE_FREEFUN
+#undef ASOC_KEY_TYPE
+#undef ASOC_KEY_NULLV
+#undef ASOC_KEY_FREEFUN
+#undef ASOC_KEY_HASHFUN
+#undef ASOC_KEY_EQLSFUN
+#undef ASOC_KEY_COPYFUN
+#undef ASOC_TYPEDEFS
+#undef ASOC_VALUE_BEFORE_KEY
+#undef ASOC_ONLY_2_POW_CAPACITY
+#undef ASOC_PREPARE_ELEMENT_IN_BUCKET

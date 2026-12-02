@@ -2,14 +2,14 @@
 #include "utils.h"
 #include "strings.h"
 
-int hash1fun(const void* const key) {
+int hash1fun(const void* key) {
   return (long) key % (INT_MAX / 17);
 }
-bool eqls1fun(const void* const key1, const void* const key2) {
+bool eqls1fun(const void* key1, const void* key2) {
   return key1 == key2;
 }
-void* copy1fun(void* const key) {
-  return key;
+void* copy1fun(const void* key) {
+  return (void*) key;
 }
 
 #define ASOC_NAME StringByPtrAsoc
@@ -34,6 +34,8 @@ void* copy1fun(void* const key) {
 #undef ASOC_KEY_TYPE
 #undef ASOC_KEY_NULLV
 #undef ASOC_KEY_FREEFUN
+#undef ASOC_KEY_HASHFUN
+#undef ASOC_KEY_EQLSFUN
 #undef ASOC_KEY_COPYFUN
 #undef ASOC_TYPEDEFS
 #undef ASOC_VALUE_BEFORE_KEY
@@ -46,7 +48,7 @@ void* copy1fun(void* const key) {
 #define ASOC_VALUE_FREEFUN String_free
 #define ASOC_KEY_TYPE void*
 #define ASOC_KEY_NULLV null
-#define ASOC_KEY_FREEFUN String_free
+#undef ASOC_KEY_FREEFUN
 #define ASOC_KEY_HASHFUN hash1fun
 #define ASOC_KEY_EQLSFUN eqls1fun
 #define ASOC_KEY_COPYFUN copy1fun
@@ -62,6 +64,8 @@ void* copy1fun(void* const key) {
 #undef ASOC_KEY_TYPE
 #undef ASOC_KEY_NULLV
 #undef ASOC_KEY_FREEFUN
+#undef ASOC_KEY_HASHFUN
+#undef ASOC_KEY_EQLSFUN
 #undef ASOC_KEY_COPYFUN
 #undef ASOC_TYPEDEFS
 #undef ASOC_VALUE_BEFORE_KEY
@@ -104,8 +108,8 @@ void* copy1fun(void* const key) {
 #undef UNROLL_COMPACT_FULLNESS_LIMIT
 
 
-void freeint(int i) {
-  printf("%s%i\n", "free int: ", i);
+void freeint(int* i) {
+  printf("%s%i\n", "free int: ", *i);
 }
 #define VEC_NAME Name123
 #define VEC_VALUE_TYPE int
@@ -131,8 +135,8 @@ void test_main2() {
   StringByPtrAsoc _asoc;
   StringByPtrAsoc* asoc = &_asoc;
   StringByPtrAsoc_init(asoc, 250);
-  StringByPtrAsoc_set(asoc, asoc, String_const("hello world"));
-  StringByPtrAsoc_set(asoc, 0x00, String_const("123"));
+  StringByPtrAsoc_set(asoc, asoc, String_ofStack("hello world"));
+  StringByPtrAsoc_set(asoc, 0x00, String_ofStack("123"));
   #define printff(type, code) printf("%s: %" #type "\n", #code, code);
   printff(s, StringByPtrAsoc_get(asoc, asoc).buffer);
   printff(s, StringByPtrAsoc_get(asoc, (void*) 0x00).buffer);
@@ -154,9 +158,10 @@ void test_main2() {
   Name123_add(vec, 123);
   printff(zu, _vec.inlineArraySize);
   printff(zu, _vec.heapArraySize);
-  int* ptr = Name123_get(vec, 0);
+  int ptr = Name123_get(vec, 0);
   printff(i, errno);
-  printff(i, *ptr);
+  printff(i, ptr);
   ptr = Name123_get(vec, 1);
+  Name123_set(vec, 0, Name123_get(vec, 1));
   printff(i, errno);
 }

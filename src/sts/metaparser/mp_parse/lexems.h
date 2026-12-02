@@ -61,23 +61,23 @@ typedef struct Lexem {
   LexemType type;
   union {
     Sts_MetaDeclarationValue decValue;
-    WEAK(Lexem_OpData*) opData;
+    const Lexem_OpData* opData;
   } value;
   Source src;
 } Lexem;
 void Lexem_free(Lexem* lexem);
 
-#define NAME Lexems
-#define TYPE Lexem
-#define NULLV (Lexem) {0}
-#define FREEFUN Lexem_free
-#define TYPEDEFS 1
+#define LIST_NAME Lexems
+#define LIST_TYPE Lexem
+#define LIST_NULLV (Lexem) {0}
+#define LIST_FREEFUN Lexem_free
+#define LIST_TYPEDEFS 1
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
-#undef TYPEDEFS
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
+#undef LIST_TYPEDEFS
 
 typedef struct Lexems_ParseSettings {
   struct {

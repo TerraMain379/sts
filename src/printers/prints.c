@@ -44,6 +44,12 @@ String size_t_print(const size_t* input, size_t depth) {
   snprintf(buffer, 32, "%zu", value);
   return String_of(buffer);
 }
+dec_print(ViewString) {
+  return ViewStrings_toJson(* ((ViewString*) input), true);
+}
+dec_print(ConstString) {
+  return ViewStrings_toJson(* ((ViewString*) input), true);
+}
 dec_print(String) {
   return ViewStrings_toJson(* ((ViewString*) input), true);
 }
@@ -89,6 +95,12 @@ String size_t_print_json(const size_t* input, size_t depth) {
   char* buffer = A_xloc(32);
   snprintf(buffer, 32, "%zu", value);
   return String_of(buffer);
+}
+dec_print_json(ViewString) {
+  return ViewStrings_toJson(* ((ViewString*) input), true);
+}
+dec_print_json(ConstString) {
+  return ViewStrings_toJson(* ((ViewString*) input), true);
 }
 dec_print_json(String) {
   return ViewStrings_toJson(* ((ViewString*) input), true);

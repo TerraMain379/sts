@@ -20,6 +20,8 @@ String long_print(const long* input, size_t depth);
 String float_print(const float* input, size_t depth);
 String double_print(const double* input, size_t depth);
 String size_t_print(const size_t* input, size_t depth);
+dec_print(ViewString);
+dec_print(ConstString);
 dec_print(String);
 
 String char_print_json(const char* input, size_t depth);
@@ -30,5 +32,7 @@ String long_print_json(const long* input, size_t depth);
 String float_print_json(const float* input, size_t depth);
 String double_print_json(const double* input, size_t depth);
 String size_t_print_json(const size_t* input, size_t depth);
+dec_print_json(ViewString);
+dec_print_json(ConstString);
 dec_print_json(String);
 

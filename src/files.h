@@ -1,3 +1,3 @@
 #include "strings.h"
 
-type_errno(OWNER(String)) Files_readFile(BORROW(ViewString) filename);
+type_errno(owner String) Files_readFile(const ViewString filename);

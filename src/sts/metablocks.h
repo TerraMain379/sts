@@ -5,8 +5,6 @@
 #include "sources.h"
 #include "stss.h"
 #include "map.h"
-#include "constmap.h"
-#include "constlist.h"
 #include "stringlist.h"
 #include "metadeclarationblocks.h"
 
@@ -47,74 +45,74 @@
 struct Sts_MetaRegex {
   String regex;
 };
-void Sts_MetaRegex_init(Sts_MetaRegex* metaRegex, OWNER(String) regex);
+void Sts_MetaRegex_init(Sts_MetaRegex* metaRegex, owner String regex);
 void Sts_MetaRegex_free(Sts_MetaRegex* metaRegex);
 
-#define NAME Sts_MetaRegexLinks
-#define TYPE OWNER(Sts_MetaRegex)
-#define NULLV (Sts_MetaRegex) {0}
-#define FREEFUN Sts_MetaRegex_free
-#undef TYPEDEFS
+#define MAP_NAME Sts_MetaRegexLinks
+#define MAP_TYPE owner Sts_MetaRegex
+#define MAP_NULLV (Sts_MetaRegex) {0}
+#define MAP_FREEFUN Sts_MetaRegex_free
+#undef MAP_TYPEDEFS
 #include "gmap.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef MAP_NAME
+#undef MAP_TYPE
+#undef MAP_NULLV
+#undef MAP_FREEFUN
 
 
 struct Sts_MetaEvent {
   String code;
 };
-void Sts_MetaEvent_init(Sts_MetaEvent* event, OWNER(String) code);
+void Sts_MetaEvent_init(Sts_MetaEvent* event, owner String code);
 void Sts_MetaEvent_free(Sts_MetaEvent* event);
 
-#define NAME Sts_MetaEvents
-#define TYPE OWNER(Sts_MetaEvent)
-#define NULLV (Sts_MetaEvent) {0}
-#define FREEFUN Sts_MetaEvent_free
-#undef TYPEDEFS
+#define MAP_NAME Sts_MetaEvents
+#define MAP_TYPE owner Sts_MetaEvent
+#define MAP_NULLV (Sts_MetaEvent) {0}
+#define MAP_FREEFUN Sts_MetaEvent_free
+#undef MAP_TYPEDEFS
 #include "gmap.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef MAP_NAME
+#undef MAP_TYPE
+#undef MAP_NULLV
+#undef MAP_FREEFUN
 
 
 struct Sts_MetaElementVariable {
-  OWNER(Stss_Type) type;
-  OWNER(Stss_UntypeValue*) value;
+  owner Stss_Type type;
+  owner Stss_UntypeValue* value;
 };
 void Sts_MetaElementVariable_init(Sts_MetaElementVariable* variable);
 void Sts_MetaElementVariable_free(Sts_MetaElementVariable* variable);
 
-#define NAME Sts_MetaElementVariables
-#define TYPE OWNER(Sts_MetaElementVariable)
-#define NULLV (Sts_MetaElementVariable) {0};
-#define FREEFUN Sts_MetaElementVariable_free
-#undef TYPEDEFS
+#define MAP_NAME Sts_MetaElementVariables
+#define MAP_TYPE owner Sts_MetaElementVariable
+#define MAP_NULLV (Sts_MetaElementVariable) {0};
+#define MAP_FREEFUN Sts_MetaElementVariable_free
+#undef MAP_TYPEDEFS
 #include "gmap.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef MAP_NAME
+#undef MAP_TYPE
+#undef MAP_NULLV
+#undef MAP_FREEFUN
 
 struct Sts_MetaElementStaticParam {
-  OWNER(Stss_Type) type;
-  OWNER(Stss_UntypeValue*) value;
+  owner Stss_Type type;
+  owner Stss_UntypeValue* value;
 };
 void Sts_MetaElementStaticParam_init(Sts_MetaElementStaticParam* staticParam);
 void Sts_MetaElementStaticParam_free(Sts_MetaElementStaticParam* staticParam);
 
-#define NAME Sts_MetaElementStaticParams
-#define TYPE OWNER(Sts_MetaElementStaticParam)
-#define NULLV (Sts_MetaElementStaticParam) {0};
-#define FREEFUN Sts_MetaElementStaticParams_free
-#undef TYPEDEFS
+#define MAP_NAME Sts_MetaElementStaticParams
+#define MAP_TYPE owner Sts_MetaElementStaticParam
+#define MAP_NULLV (Sts_MetaElementStaticParam) {0};
+#define MAP_FREEFUN Sts_MetaElementStaticParams_free
+#undef MAP_TYPEDEFS
 #include "gmap.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef MAP_NAME
+#undef MAP_TYPE
+#undef MAP_NULLV
+#undef MAP_FREEFUN
 
 
 #define extends__Sts_MetaElement \
@@ -125,60 +123,60 @@ void Sts_MetaElementStaticParam_free(Sts_MetaElementStaticParam* staticParam);
 struct Sts_MetaElement {
   extends__Sts_MetaElement;
 };
-void Sts_MetaElement_init(Sts_MetaElement* element, OWNER(String) name);
+void Sts_MetaElement_init(Sts_MetaElement* element, owner String name);
 void Sts_MetaElement_free(Sts_MetaElement* element);
 
 
 struct Sts_MetaToken {
   extends__Sts_MetaElement;
 };
-void Sts_MetaToken_init(Sts_MetaToken* token, OWNER(String) name);
+void Sts_MetaToken_init(Sts_MetaToken* token, owner String name);
 void Sts_MetaToken_free(Sts_MetaToken* token);
 
-#define PNAME Sts_OwnedMetaTokens
-#define PTYPE OWNER(Sts_MetaToken)
-#define PFREEFUN Sts_MetaToken_free
-#define BASE_MAP Map
+#define PMAP_NAME Sts_OwnedMetaTokens
+#define PMAP_TYPE Sts_MetaToken
+#define PMAP_FREEFUN Sts_MetaToken_free
+#define PMAP_BASE_MAP Map
 #include "pmap.h"
-#undef PNAME
-#undef PTYPE
-#undef PFREEFUN
-#undef BASE_MAP
+#undef PMAP_NAME
+#undef PMAP_TYPE
+#undef PMAP_FREEFUN
+#undef PMAP_BASE_MAP
 dec_prints(Sts_OwnedMetaTokens);
 
-#define PNAME Sts_MetaTokens
-#define PTYPE WEAK(Sts_MetaToken)
-#undef PFREEFUN
-#define BASE_MAP ConstMap
+#define PMAP_NAME Sts_MetaTokens
+#define PMAP_TYPE weak Sts_MetaToken
+#undef PMAP_FREEFUN
+#define PMAP_BASE_MAP Map
 #include "pmap.h"
-#undef PNAME
-#undef PTYPE
-#undef BASE_MAP
+#undef PMAP_NAME
+#undef PMAP_TYPE
+#undef PMAP_BASE_MAP
 dec_prints(Sts_MetaTokens);
 
 
-void Sts_MetaZone_init(Sts_MetaZone* zone, OWNER(String) name);
+void Sts_MetaZone_init(Sts_MetaZone* zone, owner String name);
 void Sts_MetaZone_free(Sts_MetaZone* zone);
 
-#define PNAME Sts_OwnedMetaZonesMap
-#define PTYPE OWNER(Sts_MetaZone)
-#define PFREEFUN Sts_MetaZone_free
-#define BASE_MAP Map
+#define PMAP_NAME Sts_OwnedMetaZonesMap
+#define PMAP_TYPE Sts_MetaZone
+#define PMAP_FREEFUN Sts_MetaZone_free
+#define PMAP_BASE_MAP Map
 #include "pmap.h"
-#undef PNAME
-#undef PTYPE
-#undef PFREEFUN
-#undef BASE_MAP
+#undef PMAP_NAME
+#undef PMAP_TYPE
+#undef PMAP_FREEFUN
+#undef PMAP_BASE_MAP
 dec_prints(Sts_OwnedMetaZonesMap);
 
-#define PNAME Sts_MetaZones
-#define PTYPE WEAK(Sts_MetaZone)
-#undef PFREEFUN
-#define BASE_LIST ConstList
+#define PLIST_NAME Sts_MetaZones
+#define PLIST_TYPE weak Sts_MetaZone
+#undef PLIST_FREEFUN
+#define PLIST_BASE_LIST List
 #include "plist.h"
-#undef PNAME
-#undef PTYPE
-#undef BASE_LIST
+#undef PLIST_NAME
+#undef PLIST_TYPE
+#undef BLIST_ASE_LIST
 dec_prints(Sts_MetaZones);
 
 struct Sts_MetaZone {
@@ -195,7 +193,7 @@ struct Sts_MetaFile {
   Sts_OwnedMetaZonesMap zones;
   Sts_OwnedMetaTokens tokens;
 
-  MUT_WEAK(Sts_MetaZone*) mainZone;
+  weak Sts_MetaZone* mainZone;
 
   struct {
     String name;
@@ -206,11 +204,11 @@ void Sts_MetaFile_init(Sts_MetaFile* metaFile);
 void Sts_MetaFile_free(Sts_MetaFile* metaFile);
 
 
-void_errno Sts_MetaFile_regZone(Sts_MetaFile* metaFile, OWNER(Sts_MetaZone*) zone);
-Sts_MetaZone* Sts_MetaFile_getZone(Sts_MetaFile* metaFile, BORROW(ViewString) name);
-Sts_MetaZone* Sts_MetaFile_getOrCreateZone(Sts_MetaFile* metaFile, BORROW(ViewString) name);
-void_errno Sts_MetaFile_delZone(Sts_MetaFile* metaFile, BORROW(ViewString) name);
+void_errno Sts_MetaFile_regZone(Sts_MetaFile* metaFile, owner Sts_MetaZone* zone);
+Sts_MetaZone* Sts_MetaFile_getZone(Sts_MetaFile* metaFile, const ViewString name);
+Sts_MetaZone* Sts_MetaFile_getOrCreateZone(Sts_MetaFile* metaFile, const ViewString name);
+void_errno Sts_MetaFile_delZone(Sts_MetaFile* metaFile, const ViewString name);
 
-void_errno Sts_MetaFile_regToken(Sts_MetaFile* metaFile, OWNER(Sts_MetaToken*) token);
-Sts_MetaToken* Sts_MetaFile_getToken(Sts_MetaFile* metaFile, BORROW(ViewString) name);
-void_errno Sts_MetaFile_delToken(Sts_MetaFile* metaFile, BORROW(ViewString) name);
+void_errno Sts_MetaFile_regToken(Sts_MetaFile* metaFile, owner Sts_MetaToken* token);
+Sts_MetaToken* Sts_MetaFile_getToken(Sts_MetaFile* metaFile, const ViewString name);
+void_errno Sts_MetaFile_delToken(Sts_MetaFile* metaFile, const ViewString name);

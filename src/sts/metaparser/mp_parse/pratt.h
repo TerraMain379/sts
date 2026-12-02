@@ -11,10 +11,10 @@
 // in rare situations, it may not be O(n)
 
 typedef struct Pratt_Context {
-  Sts_MetaParser_Context* ctx;
-  OWNER(Lexems*) lexems;
-  size_t* currIndex;
-  OWNER(Source) expressionSrc;
+  borrow Sts_MetaParser_Context* ctx;
+  Lexems* lexems;
+  borrow size_t* currIndex;
+  Source expressionSrc;
 } Pratt_Context;
 void Pratt_Context_free(Pratt_Context* prattContext);
 

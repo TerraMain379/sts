@@ -1,21 +1,21 @@
 #include "stringlist.h"
 
-#define NAME StringList
-#define TYPE String
-#define NULLV (String){0}
-#define FREEFUN String_free
-#define TYPEDEFS 1
+#define LIST_NAME StringList
+#define LIST_TYPE String
+#define LIST_NULLV (String){0}
+#define LIST_FREEFUN String_free
+#define LIST_TYPEDEFS 1
 #include "glist.c.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
-#undef TYPEDEFS
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
+#undef LIST_TYPEDEFS
 
-bool StringList_contains(StringList* list, BORROW(ViewString) vs) {
+bool StringList_contains(StringList* list, const ViewString vs) {
   for (size_t i = 0; i < list->size; i++) {
     String s = list->array[i];
-    if (ViewStrings_equals(ViewString_by(s), vs)) return true;
+    if (ViewStrings_equals(String_to(s), vs)) return true;
   }
   return false;
 }

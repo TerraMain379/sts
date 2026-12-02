@@ -32,7 +32,7 @@ void Namespace_parseNamespace(Sts_MetaParser_Context* ctx, Sts_MetaNamespaceDecl
 void Namespace_parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* namespaceDec, bool isRootSpace) {
   Iter* iter = &ctx->iter;
 
-  ViewString filename = ViewString_by(ctx->filename);
+  ViewString filename = ConstString_to(ctx->filename);
 
   bool flagModificator = false;
   for (char c = Iter_currChar(iter);; c = Iter_currChar(iter)) {
@@ -72,7 +72,7 @@ void Namespace_parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* na
       if (c == '-') {
         if (!isRootSpace) {
           Errors_metaparser_tokenNotAvailableHere(ctx, Source_byIter(
-            ViewString_by(ctx->filename),
+            ConstString_to(ctx->filename),
             iter,
             SPD_new2_double(SPDMode_CURR_CHAR)
           ), ViewString_of("main zone declaration available only in root space"));
@@ -87,7 +87,7 @@ void Namespace_parseNamespaceBody(Context* ctx, Sts_MetaNamespaceDeclaration* na
     else if (c == '/') { 
       if (!isRootSpace) {
         Errors_metaparser_tokenNotAvailableHere(ctx, Source_byIter(
-          ViewString_by(ctx->filename),
+          ConstString_to(ctx->filename),
           iter,
           SPD_new2_double(SPDMode_CURR_CHAR)
         ), ViewString_of("regex-link declaration available only in root space"));

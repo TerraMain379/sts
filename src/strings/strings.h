@@ -4,36 +4,58 @@
 #include "alloca.h"
 
 typedef struct ViewString {
-  WEAK(char*) buffer;
+  const weak char* buffer;
   size_t size;
 } ViewString;
 
-typedef struct String /* extends ViewString */ {
-  OWNER(char*) buffer;
+typedef struct ConstString /* extends ViewString */ {
+  const char* buffer;
+  size_t size;
+  bool bufferOnHeap;
+} ConstString;
+
+typedef struct String /* extends ConstString */ {
+  char* buffer;
   size_t size;
   bool bufferOnHeap;
 } String;
 
-String String_new(OWNER(char*) buffer, size_t size, bool bufferOnHeap);
-String String_of(OWNER(char*) buffer); // use buffer; bufferOnHeap = true
-String String_by(BORROW(char*) buffer); // copy buffer; bufferOnHeap = true
-String String_const(OWNER(char*) buffer); // use buffer; bufferOnHeap = false
-String String_copy(BORROW(ViewString) vstring); // bufferOnHeap = true
-String String_copyString(BORROW(String) string); // bufferOnHeap = true
+ViewString ViewString_new(const weak char* buffer, size_t size);
+ViewString ViewString_of(const weak char* buffer); // use buffer
 
-ViewString ViewString_new(WEAK(char*) buffer, size_t size);
-ViewString ViewString_of(WEAK(char*) buffer);
-ViewString ViewString_by(BORROW(String) string);
+ConstString ConstString_new(const owner char* buffer, size_t size, bool bufferOnHeap);
+ConstString ConstString_of(const owner char* buffer); // use buffer; bufferOnHeap = true
+ConstString ConstString_ofStack(const owner char* buffer); // use buffer; bufferOnHeap = false
+type_errno(ConstString) ConstString_by(const char* buffer); // copy buffer; bufferOnHeap = true
+ConstString ConstString_copy(const ViewString vstring); // bufferOnHeap = true
+ConstString ConstString_copyPtr(const ViewString* vstring);
+ConstString ConstString_copyConstString(const ConstString cstring);
+ConstString ConstString_copyConstStringPtr(const ConstString* cstring);
 
-void String_free(String* string);
+String String_new(owner char* buffer, size_t size, bool bufferOnHeap);
+String String_of(owner char* buffer); // use buffer; bufferOnHeap = true
+String String_ofStack(owner char* buffer); // use buffer; bufferOnHeap = false
+type_errno(String) String_by(const char* buffer); // copy buffer; bufferOnHeap = true
+String String_copy(const ViewString string); // bufferOnHeap = true
+String String_copyPtr(const ViewString* string);
+String String_copyString(const String string);
+String String_copyStringPtr(const String* string);
+
+ViewString ConstString_to(const ConstString cstring);
+ViewString String_to(const String string);
+ConstString String_toConst(const String string);
+
 void ViewString_free(ViewString* vstring);
-void String_delete(String* string);
 void ViewString_delete(ViewString* vstring);
+void ConstString_free(ConstString* cstring);
+void ConstString_delete(ConstString* cstring);
+void String_free(String* string);
+void String_delete(String* string);
 
-bool ViewStrings_equals(BORROW(ViewString) vstring1, BORROW(ViewString) vstring2);
-bool Strings_equals(BORROW(String) string1, BORROW(String) string2);
-String ViewStrings_toJson(BORROW(ViewString) vs, bool forging); // implementation in stringbuilder.c
-size_t Strings_getLen(BORROW(char*) str);
+bool ViewStrings_equals(const ViewString vstring1, const ViewString vstring2);
+bool ConstStrings_equals(const ConstString cstring1, const ConstString cstring2);
+bool Strings_equals(const String string1, const String string2);
+String ViewStrings_toJson(const ViewString vs, bool forging); // implementation in stringbuilder.c
 
 
 static inline bool Chars_isLetter(const char c) {

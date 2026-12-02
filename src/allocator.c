@@ -5,7 +5,7 @@
 #include "utils.h"
 #include "errors.h"
 
-void A_err(BORROW(char*) location) {
+void A_err(const char* location) {
   Errors_internal_allocateMemoryError((ViewString) {0}, ViewString_of(location));
   // fprintf(stderr, "Error: %s\n", "allocate memory error");
   abort();
@@ -39,7 +39,7 @@ void A_err(BORROW(char*) location) {
   }
 #endif
 
-inline OWNER(void*) _A_loc(size_t size, BORROW(char*) location) {
+inline void* _A_loc(size_t size, const char* location) {
   #ifdef BUILD_TESTS
     loc_counter++;
     counter++;
@@ -52,7 +52,7 @@ inline OWNER(void*) _A_loc(size_t size, BORROW(char*) location) {
     return malloc(size);
   #endif
 }
-inline OWNER(void*) _A_xloc(size_t size, BORROW(char*) location) {
+inline void* _A_xloc(size_t size, const char* location) {
   void* ptr = malloc(size);
   if (ptr == null && size > 0) A_err(location);
   #ifdef BUILD_TESTS
@@ -64,10 +64,10 @@ inline OWNER(void*) _A_xloc(size_t size, BORROW(char*) location) {
   #endif
   return ptr;
 }
-inline OWNER(void*) _A_reloc(OWNER(void*) ptr, size_t size, BORROW(char*) location) {
+inline void* _A_reloc(owner const void* ptr, size_t size, const char* location) {
   #ifdef BUILD_TESTS
     intptr_t optr = (intptr_t) ptr;
-    void* nptr = realloc(ptr, size);
+    void* nptr = realloc((void*) ptr, size);
     size_t e = searchLoc(optr);
     if (errno != 0) A_err(location);
     reloc_counter++;
@@ -75,14 +75,14 @@ inline OWNER(void*) _A_reloc(OWNER(void*) ptr, size_t size, BORROW(char*) locati
     locStack.ptrs[e].size = size;
     return nptr;
   #else
-    return realloc(ptr, size);
+    return realloc((void*) ptr, size);
   #endif
 }
-inline OWNER(void*) _A_xreloc(OWNER(void*) ptr, size_t size, BORROW(char*) location) {
+inline void* _A_xreloc(owner const void* ptr, size_t size, const char* location) {
   #ifdef BUILD_TESTS
     intptr_t optr = (intptr_t) ptr;
   #endif
-  void* nptr = realloc(ptr, size);
+  void* nptr = realloc((void*) ptr, size);
   if (nptr == null && size > 0) A_err(location);
   #ifdef BUILD_TESTS
     size_t e = searchLoc(optr);
@@ -93,11 +93,11 @@ inline OWNER(void*) _A_xreloc(OWNER(void*) ptr, size_t size, BORROW(char*) locat
   #endif
   return nptr;
 }
-inline void _A_free(OWNER(void*) ptr, BORROW(char*) location) {
+inline void _A_free(owner const void* ptr, const char* location) {
   #ifdef BUILD_TESTS
     intptr_t optr = (intptr_t) ptr;
   #endif
-  free(ptr);
+  free((void*) ptr);
   #ifdef BUILD_TESTS
     free_counter++;
     counter--;
@@ -126,11 +126,11 @@ inline void _A_free(OWNER(void*) ptr, BORROW(char*) location) {
   size_t A_getFreeCounter() {
     return free_counter;
   }
-  bool A_checkLoc(BORROW(void*) ptr) {
+  bool A_checkLoc(const void* ptr) {
     searchLoc((intptr_t) ptr);  
     return errno == 0;
   }
-  size_t A_getSize(BORROW(void*) ptr) {
+  size_t A_getSize(const void* ptr) {
     size_t e = searchLoc((intptr_t) ptr);  
     if (errno != 0) A_err("DEBUG__A_getSize");
     return locStack.ptrs[e].size;

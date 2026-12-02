@@ -11,24 +11,24 @@ dec_print_json(ErrorSeverity) {
 }
 dec_print_json(ErrorLogExcerpt) {
   print_json_struct_init;
-  print_json_field_value(String, copy);
-  print_json_field_value(String, line);
+  print_json_field_value(ConstString, copy);
+  print_json_field_value(ConstString, line);
   print_json_struct_return;
 }
 dec_print_json(ErrorLog) {
   print_json_struct_init;
   print_json_field_value(int, v);
   print_json_field_value(ErrorSeverity, severity);
-  print_json_field_value(String, code);
-  print_json_field_value(String, category);
-  if (input->exist.method) { print_json_field_value(String, method); }
-  if (input->exist.message) { print_json_field_value(String, message); }
+  print_json_field_value(ConstString, code);
+  print_json_field_value(ConstString, category);
+  if (input->exist.method) { print_json_field_value(ConstString, method); }
+  if (input->exist.message) { print_json_field_value(ConstString, message); }
   if (input->exist.source) { print_json_field_value(Source, source); }
   if (input->exist.excerpt) { print_json_field_value(ErrorLogExcerpt, excerpt); }
   if (input->exist.source1) { print_json_field_value(Source, source1); }
   if (input->exist.excerpt1) { print_json_field_value(ErrorLogExcerpt, excerpt1); }
-  if (input->exist.hint) { print_json_field_value(String, hint); }
-  if (input->exist.extra) { print_json_field_value(StringMap, extra); }
+  if (input->exist.hint) { print_json_field_value(ConstString, hint); }
+  if (input->exist.extra) { print_json_field_value(ConstStringMap, extra); }
   print_json_field_value(int, seq);
   print_json_struct_return;
 }
@@ -36,21 +36,21 @@ dec_print_json(ErrorLog) {
 ErrorLogExcerpt ErrorLogExcerpt_new(Source source) {
   ErrorLogExcerpt excerpt;
   if (!source.cachedDataIsValid) Source_updateCache(&source);
-  excerpt.copy = String_copyString(source.cachedData);
+  excerpt.copy = ConstString_copyConstString(source.cachedData);
   Source lineSource = Source_byIters(
-    ViewString_by(source.filename),
+    ConstString_to(source.filename),
     &source.startIter, SPD_new2(SPDMode_CURR_LINE),
     &source.endIter, SPD_new2(SPDMode_CURR_LINE)
   ); Source_updateCache(&lineSource);
   excerpt.line = lineSource.cachedData;
-  lineSource.cachedData = (String) {0};
+  lineSource.cachedData = (ConstString) {0};
   excerpt.shift = source.startIter.curr - lineSource.startIter.curr;
   Source_free(&lineSource);
   return excerpt;
 }
 void ErrorLogExcerpt_free(ErrorLogExcerpt* excerpt) {
-  String_free(&excerpt->copy);
-  String_free(&excerpt->line);
+  ConstString_free(&excerpt->copy);
+  ConstString_free(&excerpt->line);
 }
 
 void ErrorLog_init(ErrorLog* errorLog, Source source) {
@@ -66,18 +66,18 @@ void ErrorLog_init(ErrorLog* errorLog, Source source) {
     .hint = {0},
     .seq = 0,
   };
-  StringMap_init(&errorLog->extra);
+  ConstStringMap_init(&errorLog->extra, 32);
 }
 void ErrorLog_free(ErrorLog* errorLog) {
-  String_free(&errorLog->code);
-  String_free(&errorLog->category);
-  String_free(&errorLog->method);
-  String_free(&errorLog->message);
+  ConstString_free(&errorLog->code);
+  ConstString_free(&errorLog->category);
+  ConstString_free(&errorLog->method);
+  ConstString_free(&errorLog->message);
   Source_free(&errorLog->source);
   ErrorLogExcerpt_free(&errorLog->excerpt);
-  String_free(&errorLog->hint);
-  StringMap_freeElements(&errorLog->extra);
-  StringMap_free(&errorLog->extra);
+  ConstString_free(&errorLog->hint);
+  ConstStringMap_freeElements(&errorLog->extra);
+  ConstStringMap_free(&errorLog->extra);
 }
 static int seq = 0;
 void ErrorLog_send(ErrorLog* errorLog) {
@@ -87,13 +87,13 @@ void ErrorLog_send(ErrorLog* errorLog) {
   String_free(&str);
 }
 
-Log Log_byMessage(String message) {
+Log Log_byMessage(ConstString message) {
   return (Log) {
     .type = LogType_MESSAGE,
     .value = { .message = message },
   };
 }
-Log Log_byErrorLog(OWNER(ErrorLog) errorLog);
-void Log_send(BORROW(Log) log);
-void Log_free(Log* log);
-void Log_sendMessage(String message);
+Log Log_byErrorLog(owner ErrorLog errorLog);
+void Log_send(const Log log);
+void Log_free(freeowner Log* log);
+void Log_sendMessage(ConstString message);

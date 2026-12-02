@@ -79,7 +79,7 @@ void VEC_FUNCTION(init)(struct VEC_NAME* vec) {
     vec->heapArray = A_xloc(sizeof(VEC_VALUE_TYPE) * heapCapacity);
     vec->heapArrayCapacity = heapCapacity;
   }
-  void VEC_FUNCTION(initByHeapArray)(struct VEC_NAME* vec, OWNER(VEC_VALUE_TYPE*) array, size_t size, size_t capacity) {
+  void VEC_FUNCTION(initByHeapArray)(struct VEC_NAME* vec, owner VEC_VALUE_TYPE* array, size_t size, size_t capacity) {
     VEC_FUNCTION(init)(vec);
     vec->heapArray = array;
     vec->heapArraySize = size;
@@ -102,7 +102,7 @@ void VEC_FUNCTION(init)(struct VEC_NAME* vec) {
     }
   #endif
 #endif
-type_errno(VEC_VALUE_TYPE*) VEC_FUNCTION(get)(struct VEC_NAME* vec, size_t index) {
+type_errno(VEC_VALUE_TYPE*) VEC_FUNCTION(getPtr)(struct VEC_NAME* vec, size_t index) {
   #if VEC_INLINE_VALUES > 0
     if (index < VEC_INLINE_VALUES) {
       if (index < vec->inlineArraySize) {
@@ -121,7 +121,10 @@ type_errno(VEC_VALUE_TYPE*) VEC_FUNCTION(get)(struct VEC_NAME* vec, size_t index
   #endif
   errno = 1; return null;
 }
-type_errno(OWNER(VEC_VALUE_TYPE)) VEC_FUNCTION(set)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value) {
+type_errno(VEC_VALUE_TYPE) VEC_FUNCTION(get)(struct VEC_NAME* vec, size_t index) {
+  return *VEC_FUNCTION(getPtr)(vec, index);
+}
+type_errno(owner VEC_VALUE_TYPE) VEC_FUNCTION(set)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value) {
   #if VEC_INLINE_VALUES > 0
     if (index < VEC_INLINE_VALUES) {
       if (index < vec->inlineArraySize) {
@@ -144,12 +147,12 @@ type_errno(OWNER(VEC_VALUE_TYPE)) VEC_FUNCTION(set)(struct VEC_NAME* vec, size_t
   #endif
   errno = 1; return VEC_VALUE_NULLV;
 }
-void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value) {
+void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value) {
   #if VEC_INLINE_VALUES > 0
     if (index < VEC_INLINE_VALUES) {
       if (index < vec->inlineArraySize) {
         #ifdef VEC_VALUE_FREEFUN
-          VEC_VALUE_FREEFUN(vec->inlineArray[index]);
+          VEC_VALUE_FREEFUN(&vec->inlineArray[index]);
         #endif
         vec->inlineArray[index] = value;
         errno = 0; return;
@@ -163,7 +166,7 @@ void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, OWNER(VE
     #endif
     if (index < vec->heapArraySize) {
       #ifdef VEC_VALUE_FREEFUN
-        VEC_VALUE_FREEFUN(vec->heapArray[index]);
+        VEC_VALUE_FREEFUN(&vec->heapArray[index]);
       #endif
       vec->heapArray[index] = value;
       errno = 0; return;
@@ -171,7 +174,7 @@ void_errno VEC_FUNCTION(setAndFree)(struct VEC_NAME* vec, size_t index, OWNER(VE
   #endif
   errno = 1; return;
 }
-void_errno VEC_FUNCTION(add)(struct VEC_NAME* vec, OWNER(VEC_VALUE_TYPE) value) {
+void_errno VEC_FUNCTION(add)(struct VEC_NAME* vec, owner VEC_VALUE_TYPE value) {
   #if VEC_INLINE_VALUES > 0
     if (vec->inlineArraySize < VEC_INLINE_VALUES) {
       vec->inlineArray[vec->inlineArraySize] = value;
@@ -192,7 +195,7 @@ void_errno VEC_FUNCTION(add)(struct VEC_NAME* vec, OWNER(VEC_VALUE_TYPE) value) 
     errno = 1; return;
   #endif
 }
-void_errno VEC_FUNCTION(insert)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VALUE_TYPE) value) {
+void_errno VEC_FUNCTION(insert)(struct VEC_NAME* vec, size_t index, owner VEC_VALUE_TYPE value) {
   #if VEC_INLINE_VALUES > 0
     if (index < VEC_INLINE_VALUES) {
       if (vec->inlineArraySize == VEC_INLINE_VALUES) {
@@ -252,7 +255,7 @@ void_errno VEC_FUNCTION(insert)(struct VEC_NAME* vec, size_t index, OWNER(VEC_VA
   #endif
   errno = 1; return;
 }
-type_errno(OWNER(VEC_VALUE_TYPE)) VEC_FUNCTION(remove)(struct VEC_NAME* vec, size_t index) {
+type_errno(owner VEC_VALUE_TYPE) VEC_FUNCTION(remove)(struct VEC_NAME* vec, size_t index) {
   #if VEC_INLINE_VALUES > 0
     if (index < VEC_INLINE_VALUES) {
       if (index < vec->inlineArraySize) {
@@ -293,7 +296,7 @@ void_errno VEC_FUNCTION(removeAndFree)(struct VEC_NAME* vec, size_t index) {
     if (index < VEC_INLINE_VALUES) {
       if (index < vec->inlineArraySize) {
         #ifdef VEC_VALUE_FREEFUN
-          VEC_VALUE_FREEFUN(vec->inlineArray[index]);
+          VEC_VALUE_FREEFUN(&vec->inlineArray[index]);
         #endif
         Utils_remove(vec->inlineArray, index, vec->inlineArraySize);
 
@@ -319,7 +322,7 @@ void_errno VEC_FUNCTION(removeAndFree)(struct VEC_NAME* vec, size_t index) {
     #endif
     if (index < vec->heapArraySize) {
       #ifdef VEC_VALUE_FREEFUN
-        VEC_VALUE_FREEFUN(vec->heapArray[index]);
+        VEC_VALUE_FREEFUN(&vec->heapArray[index]);
       #endif
       Utils_remove(vec->heapArray, index, vec->heapArraySize);
       vec->heapArraySize--;
@@ -332,22 +335,22 @@ void VEC_FUNCTION(freeElements)(struct VEC_NAME* vec) {
   #ifdef VEC_VALUE_FREEFUN
     #if VEC_INLINE_VALUES > 0
       for (size_t i = 0; i < vec->inlineArraySize; i++) {
-        VEC_VALUE_FREEFUN(vec->inlineArray[i]);
+        VEC_VALUE_FREEFUN(&vec->inlineArray[i]);
       }
     #endif
     #if VEC_ENABLE_HEAP_ARRAY
       for (size_t i = 0; i < vec->heapArraySize; i++) {
-        VEC_VALUE_FREEFUN(vec->heapArray[i]);
+        VEC_VALUE_FREEFUN(&vec->heapArray[i]);
       }
     #endif
   #endif
 }
-void VEC_FUNCTION(free)(struct VEC_NAME vec) {
+void VEC_FUNCTION(free)(freeowner struct VEC_NAME vec) {
   #if VEC_ENABLE_HEAP_ARRAY
     A_free(vec.heapArray);
   #endif
 }
-void VEC_FUNCTION(delete)(struct VEC_NAME* vec) {
+void VEC_FUNCTION(delete)(freeowner struct VEC_NAME* vec) {
   #if VEC_ENABLE_HEAP_ARRAY
     A_free(vec->heapArray);
     vec->heapArraySize = 0;

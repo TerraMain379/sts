@@ -17,20 +17,20 @@ void_stop Errors_internal_nullPointer(ViewString varName, ViewString location) {
   StringBuilder_addString(&message, varName);
   StringBuilder_addCharBuffer(&message, "` is null");
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("varName"), String_copy(varName));
-  StringMap_set(&extra, ViewString_of("location"), String_copy(location));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 1);
+  ConstStringMap_set(&extra, ConstString_ofStack("varName"), ConstString_copy(varName));
+  ConstStringMap_set(&extra, ConstString_ofStack("location"), ConstString_copy(location));
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("nullPointer"),
-    .category = String_by("internal"),
-    .method = String_copy(location),
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("nullPointer"),
+    .category = ConstString_ofStack("internal"),
+    .method = ConstString_copy(location),
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = (Source) {0},
     .excerpt = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
+    .hint = (ConstString) {0},
     .extra = extra,
     .exist = {
       .method = true,
@@ -56,20 +56,20 @@ void_stop Errors_internal_unexpectedBehavior(ViewString location, ViewString com
   StringBuilder_addString(&message, location);
   StringBuilder_addChar(&message, '`');
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("location"), String_copy(location));
-  StringMap_set(&extra, ViewString_of("comment"), String_copy(comment));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 1);
+  ConstStringMap_set(&extra, ConstString_ofStack("location"), ConstString_copy(location));
+  ConstStringMap_set(&extra, ConstString_ofStack("comment"), ConstString_copy(comment));
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_const("unexpectedBehavior"),
-    .category = String_const("internal"),
-    .method = String_copy(location),
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("unexpectedBehavior"),
+    .category = ConstString_ofStack("internal"),
+    .method = ConstString_copy(location),
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = (Source) {0},
     .excerpt = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
+    .hint = (ConstString) {0},
     .extra = extra,
     .exist = {
       .method = true,
@@ -116,20 +116,20 @@ void_stop Errors_internal_allocateMemoryError(ViewString varName, ViewString loc
     }
 
 
-    StringMap extra;
-    StringMap_init(&extra);
-    if (varName.buffer) StringMap_set(&extra, ViewString_of("varName"), String_copy(varName));
-    if (location.buffer) StringMap_set(&extra, ViewString_of("location"), String_copy(location));
+    ConstStringMap extra;
+    ConstStringMap_init(&extra, 1);
+    if (varName.buffer) ConstStringMap_set(&extra, ConstString_ofStack("varName"), ConstString_copy(varName));
+    if (location.buffer) ConstStringMap_set(&extra, ConstString_ofStack("location"), ConstString_copy(location));
 
     ErrorLog elog = (ErrorLog) {
       .severity = ErrorLogSeverity_ERROR,
-      .code = String_const("allocatorError"),
-      .category = String_by("internal"),
-      .method = String_copy(location),
-      .message = StringBuilder_take(&message),
+      .code = ConstString_ofStack("allocatorError"),
+      .category = ConstString_ofStack("internal"),
+      .method = ConstString_copy(location),
+      .message = String_toConst(StringBuilder_take(&message)),
       .source = (Source) {0},
       .excerpt = (ErrorLogExcerpt) {0},
-      .hint = (String) {0},
+      .hint = (ConstString) {0},
       .extra = extra,
       .exist = {
         .method = true,
@@ -165,19 +165,19 @@ void_stop Errors_internal_unexpectedEnumType(ViewString location) {
   StringBuilder_addString(&message, location);
   StringBuilder_addChar(&message, '`');
 
-  StringMap extra;
-  StringMap_init(&extra);
-  StringMap_set(&extra, ViewString_of("location"), String_copy(location));
+  ConstStringMap extra;
+  ConstStringMap_init(&extra, 1);
+  ConstStringMap_set(&extra, ConstString_ofStack("location"), ConstString_copy(location));
 
   ErrorLog elog = (ErrorLog) {
     .severity = ErrorLogSeverity_ERROR,
-    .code = String_by("unexpectedEnumType"),
-    .category = String_by("internal"),
-    .method = String_copy(location),
-    .message = StringBuilder_take(&message),
+    .code = ConstString_ofStack("unexpectedEnumType"),
+    .category = ConstString_ofStack("internal"),
+    .method = ConstString_copy(location),
+    .message = String_toConst(StringBuilder_take(&message)),
     .source = (Source) {0},
     .excerpt = (ErrorLogExcerpt) {0},
-    .hint = (String) {0},
+    .hint = (ConstString) {0},
     .extra = extra,
     .exist = {
       .method = true,

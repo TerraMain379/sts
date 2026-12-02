@@ -11,7 +11,7 @@
 static void_stop error_readName(Context* ctx, int backCharsDistance) {
   if (Iter_currChar(&ctx->iter) == '\0') {
     Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &ctx->iter,
       SPD_new1(SPDMode_BACK_CHAR_SHIFT, backCharsDistance),
       SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
@@ -19,7 +19,7 @@ static void_stop error_readName(Context* ctx, int backCharsDistance) {
   }
   else {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &ctx->iter,
       SPD_new1(SPDMode_BACK_CHAR_SHIFT, backCharsDistance),
       SPD_new2(SPDMode_CURR_CHAR)
@@ -60,7 +60,7 @@ size_t Declarations_parseDeclarationHead(Sts_MetaDeclarationHead* head, Sts_Meta
 
   if (c != exitChar) {
     Errors_metaparser_unknownToken(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       iter,
       SPD_new2(SPDMode_CURR_CHAR),
       SPD_new2(SPDMode_CURR_CHAR)
@@ -89,7 +89,7 @@ static inline char parseDeclarationsBlockHeader_links(Sts_MetaDeclarationHead* h
     }
     else {
       Errors_metaparser_unknownToken(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new2(SPDMode_CURR_CHAR),
         SPD_new2(SPDMode_CURR_CHAR)
@@ -137,7 +137,7 @@ static inline char parseDeclarationsBlockHeader_extend(Sts_MetaDeclarationHead* 
     }
     else if (c != ',') {
       Errors_metaparser_unknownToken(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new2(SPDMode_CURR_CHAR),
         SPD_new2(SPDMode_CURR_CHAR)
@@ -205,14 +205,14 @@ void Declarations_parseDeclarations(Sts_MetaLineDeclarationList* declarations, S
     }
     else if (c == '\0') {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1_double(SPDMode_BACK_CHAR_SHIFT, 1)
       ));
     }
     else {
       Errors_metaparser_unknownToken(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new2(SPDMode_CURR_CHAR),
         SPD_new2(SPDMode_CURR_CHAR)
@@ -239,7 +239,7 @@ static inline void parseDeclarations_name(Sts_MetaLineDeclarationList* declarati
   else if (c == ';') openType = OpenType_SHORT_CLOSE;
   else {
     Errors_metaparser_unknownToken(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &ctx->iter,
       SPD_new2_double(SPDMode_CURR_CHAR)
     ));
@@ -247,7 +247,7 @@ static inline void parseDeclarations_name(Sts_MetaLineDeclarationList* declarati
   }
   Iter_nextChar(&ctx->iter);
 
-  if (ViewStrings_equals(ViewString_by(name), ViewString_of("event")) && !contains) {
+  if (ViewStrings_equals(String_to(name), ViewString_of("event")) && !contains) {
     if (openType == OpenType_BODY) {
       String_delete(&name);
       parseDeclarations_name_event(declarations, ctx, isGhost);
@@ -257,13 +257,13 @@ static inline void parseDeclarations_name(Sts_MetaLineDeclarationList* declarati
     }
     else {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1_double(SPDMode_BACK_CHAR_SHIFT, 1)
       ), ViewString_of("{"));
     }
   }
-  else if (ViewStrings_equals(ViewString_by(name), ViewString_of("regex")) && openType == OpenType_BODY && !contains) {
+  else if (ViewStrings_equals(String_to(name), ViewString_of("regex")) && openType == OpenType_BODY && !contains) {
     String_delete(&name);
     parseDeclarations_name_superregex(declarations, ctx, isGhost);
   }
@@ -287,7 +287,7 @@ static inline void parseDeclarations_name_param(Sts_MetaLineDeclarationList* dec
       Utils_Iter_skipVoid(ctx, false);
 
       Sts_MetaDeclarationValue valueDec = Expressions_parseValue(ctx, ViewString_of(",;"));
-      Sts_MetaDeclarationValue* valueDecPtr = Sts_MetaDeclarationValueList_add(&values, valueDec);
+      Sts_MetaDeclarationValueList_add(&values, valueDec);
 
       Utils_Iter_skipVoid(ctx, false);
       c = Iter_currChar(&ctx->iter);
@@ -296,7 +296,7 @@ static inline void parseDeclarations_name_param(Sts_MetaLineDeclarationList* dec
   }
   else {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &ctx->iter,
       SPD_new1_double(SPDMode_BACK_CHAR_SHIFT, 1)
     ), ViewString_of(":"));
@@ -321,7 +321,7 @@ static inline void parseDeclarations_name_event(Sts_MetaLineDeclarationList* dec
     }
     else if (errno != 0) {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
         SPD_new1(SPDMode_BACK_WORD_SHIFT, 2)
@@ -360,7 +360,7 @@ static inline void parseDeclarations_name_superregex(Sts_MetaLineDeclarationList
     type_errno(Sts_MetaDeclarationValue) token = Utils_Iter_readPath(ctx);
     if (errno != 0) {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new2_double(SPDMode_CURR_CHAR)
       ), ViewString_of("<name>"));
@@ -427,7 +427,7 @@ static inline void parseDeclarations_variable(Sts_MetaLineDeclarationList* decla
   type_errno(String) nameString = Utils_Iter_readName(ctx);
   if (errno != 0) {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       iter,
       SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
       SPD_new2(SPDMode_CURR_CHAR)
@@ -443,7 +443,7 @@ static inline void parseDeclarations_variable(Sts_MetaLineDeclarationList* decla
   if (c == ':') {
     if (!isInit) {
       Errors_metaparser_tokenNotAvailableHere(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new2_double(SPDMode_CURR_CHAR)
       ), ViewString_of("type is specified when declaring"));
@@ -453,7 +453,7 @@ static inline void parseDeclarations_variable(Sts_MetaLineDeclarationList* decla
     type_errno(String) typingString = Utils_Iter_readName(ctx);
     if (errno != 0) {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
         SPD_new2(SPDMode_CURR_CHAR)
@@ -471,7 +471,7 @@ static inline void parseDeclarations_variable(Sts_MetaLineDeclarationList* decla
   if (isInit) {
     if (c != ']') {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         iter,
         SPD_new2_double(SPDMode_CURR_CHAR)
       ), ViewString_of("]"));
@@ -490,7 +490,7 @@ static inline void parseDeclarations_variable(Sts_MetaLineDeclarationList* decla
 
   if (c != ';') {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       iter,
       SPD_new2_double(SPDMode_CURR_CHAR)
     ), ViewString_of(";"));
@@ -514,7 +514,7 @@ static inline void parseDeclarations_zoneExpand(Sts_MetaLineDeclarationList* dec
   type_errno(String) nameString = Utils_Iter_readName(ctx);
   if (errno != 0) {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &ctx->iter,
       SPD_new2_double(SPDMode_CURR_CHAR)
     ), ViewString_of("<name>"));

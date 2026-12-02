@@ -5,17 +5,17 @@
 #include "unicode.h"
 
 typedef struct Iter {
-  WEAK(char*) start;
-  WEAK(char*) curr;
+  const weak char* start;
+  const weak char* curr;
   size_t size;
   Unicode_UCharInfo currUInfo;
   bool currUInfoIsValid;
 } Iter;
 
-Iter Iter_create(WEAK(char*) str, size_t size);
-Iter Iter_new(WEAK(ViewString) vstring);
-Iter Iter_copy(BORROW(Iter*) iter);
-void Iter_delete(Iter* iter);
+Iter Iter_create(const weak char* str, size_t size);
+Iter Iter_new(const weak ViewString vstring);
+Iter Iter_copy(const Iter* iter);
+void Iter_delete(freeowner Iter* iter);
 
 char Iter_currChar(Iter* iter);
 char Iter_nextChar(Iter* iter);

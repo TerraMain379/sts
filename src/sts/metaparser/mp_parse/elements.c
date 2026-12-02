@@ -15,16 +15,16 @@ void Elements_parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespa
   String regex = Utils_Iter_readString(ctx);
   Utils_Iter_skipChar(ctx, '/');
 
-  if (StringMap_contains(&ctx->decFile->regexes, ViewString_by(name))) {
+  if (StringMap_contains(&ctx->decFile->regexes, String_toConst(name))) {
     goto goto_error_redefining;
   }
-  StringMap_setByOwnKey(&ctx->decFile->regexes, name, regex);
+  StringMap_setByOwnKey(&ctx->decFile->regexes, String_toConst(name), regex);
   return;
 
   goto_error_readName: {
     if (Iter_currChar(&ctx->iter) == '\0') {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
@@ -33,7 +33,7 @@ void Elements_parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespa
     }
     else {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1),
         SPD_new2(SPDMode_CURR_CHAR)
@@ -44,12 +44,12 @@ void Elements_parseRegexLink(Context* ctx, Sts_MetaNamespaceDeclaration* namespa
   }
   goto_error_redefining: {
     Warnings_metaparser_redefiningRegex(ctx, Source_byIters(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       &startIter,
       SPD_new2(SPDMode_CURR_CHAR),
       &ctx->iter,
       SPD_new2(SPDMode_CURR_CHAR)
-    ), ViewString_by(name));
+    ), String_to(name));
     return;
   }
 }
@@ -62,7 +62,7 @@ void Elements_parseSetMainZone(Context* ctx, Sts_MetaNamespaceDeclaration* names
   if (errno != 0) {
     if (Iter_currChar(&ctx->iter) == '\0') {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 2),
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 1)
@@ -71,7 +71,7 @@ void Elements_parseSetMainZone(Context* ctx, Sts_MetaNamespaceDeclaration* names
     }
     else {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new1(SPDMode_BACK_CHAR_SHIFT, 2),
         SPD_new2(SPDMode_CURR_CHAR)

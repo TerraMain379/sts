@@ -4,19 +4,19 @@
 #include "utils.h"
 
 typedef struct StringBuilder {
-  OWNER(char*) buffer;
+  char* buffer;
   size_t size;
   size_t capacity;
 } StringBuilder;
 
 void StringBuilder_init(StringBuilder* builder);
-void StringBuilder_free(StringBuilder* builder);
+void StringBuilder_free(freeowner StringBuilder* builder);
 void StringBuilder_delete(StringBuilder* builder);
 void StringBuilder_setCapacity(StringBuilder* builder, size_t capacity);
 
 void StringBuilder_addChar(StringBuilder* builder, char c);
-void StringBuilder_addCharBuffer(StringBuilder* builder, BORROW(char*) str);
-void StringBuilder_addString(StringBuilder* builder, BORROW(ViewString) vs);
+void StringBuilder_addCharBuffer(StringBuilder* builder, const char* str);
+void StringBuilder_addString(StringBuilder* builder, const ViewString vs);
 
-ViewString StringBuilder_get(BORROW(StringBuilder*) builder);
-String StringBuilder_take(OWNER(StringBuilder*) builder); // and free
+ViewString StringBuilder_get(const StringBuilder* builder);
+String StringBuilder_take(freeowner StringBuilder* builder);

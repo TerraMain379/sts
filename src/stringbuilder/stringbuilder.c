@@ -8,7 +8,7 @@ void StringBuilder_init(StringBuilder* builder) {
   builder->capacity = 16;
   builder->buffer[0] = '\0';
 }
-void StringBuilder_free(StringBuilder* builder) {
+void StringBuilder_free(freeowner StringBuilder* builder) {
   A_free(builder->buffer);
 }
 void StringBuilder_delete(StringBuilder* builder) {
@@ -43,8 +43,8 @@ void StringBuilder_addChar(StringBuilder* builder, char c) {
   builder->buffer[builder->size++] = c;
   builder->buffer[builder->size] = '\0';
 }
-void StringBuilder_addCharBuffer(StringBuilder* builder, BORROW(char*) str) {
-  size_t len = Strings_getLen(str);
+void StringBuilder_addCharBuffer(StringBuilder* builder, const char* str) {
+  size_t len = Utils_getLen(str);
   StringBuilder_applyCapacity(builder, builder->size + len + 1);
   Utils_strcpy(builder->buffer + builder->size, len + 1, str, len + 1);
   builder->size += len;
@@ -55,10 +55,10 @@ void StringBuilder_addString(StringBuilder* builder, ViewString vs) {
   builder->size += vs.size;
 }
 
-ViewString StringBuilder_get(BORROW(StringBuilder*) builder) {
+ViewString StringBuilder_get(const StringBuilder* builder) {
   return ViewString_new(builder->buffer, builder->size);
 }
-String StringBuilder_take(OWNER(StringBuilder*) builder) {
+String StringBuilder_take(freeowner StringBuilder* builder) {
   String string = String_new(builder->buffer, builder->size, true);
   builder->buffer = null;
   builder->size = 0;
@@ -66,7 +66,7 @@ String StringBuilder_take(OWNER(StringBuilder*) builder) {
   return string;
 }
 
-String ViewStrings_toJson(BORROW(ViewString) vs, bool forging) {
+String ViewStrings_toJson(const ViewString vs, bool forging) {
   StringBuilder builder;
   StringBuilder_init(&builder);
   if (forging) StringBuilder_addChar(&builder, '"');

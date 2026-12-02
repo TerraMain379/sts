@@ -6,7 +6,7 @@
 #include "utils.h"
 #include "allocator.h"
 
-type_errno(OWNER(String)) Files_readFile(BORROW(ViewString) filename) {
+type_errno(owner String) Files_readFile(const ViewString filename) {
   const char* filenameBuffer = filename.buffer;;
   char buffer[filename.size + 1];
 
@@ -32,7 +32,7 @@ type_errno(OWNER(String)) Files_readFile(BORROW(ViewString) filename) {
     errno = 5; return String_new(null, 0, false);
   }
   
-  OWNER(char*) data = A_xloc(sizeof(char) * (fileSize + 1));
+  char* data = A_xloc(sizeof(char) * (fileSize + 1));
   
   size_t bytesRead = fread(data, sizeof(char), fileSize, file);
 
@@ -46,7 +46,7 @@ type_errno(OWNER(String)) Files_readFile(BORROW(ViewString) filename) {
     if (bytesRead == 0) {
       fclose(file);
       A_free(data);
-      errno = 0; return String_const("");
+      errno = 0; return String_by("");
     }
     else if ((size_t) fileSize - bytesRead > 512) {
       data = A_xreloc(data, bytesRead + 1);

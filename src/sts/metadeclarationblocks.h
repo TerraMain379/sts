@@ -5,8 +5,6 @@
 #include "sources.h"
 #include "stss.h"
 #include "map.h"
-#include "constmap.h"
-#include "constlist.h"
 #include "stringlist.h"
 #include "stringmap.h"
 
@@ -54,7 +52,7 @@
 
 struct Sts_MetaDeclarationValueName {
   String name;
-  MUT_WEAK(Sts_MetaNamespaceDeclaration*) parentNamespace; // we keep a reference to the namespace in order to correctly expand the names after inheritance.
+  weak Sts_MetaNamespaceDeclaration* parentNamespace; // we keep a reference to the namespace in order to correctly expand the names after inheritance.
   // weak ptr to object
 };
 void Sts_MetaDeclarationValueName_free(Sts_MetaDeclarationValueName* decValueName);
@@ -72,41 +70,41 @@ struct Sts_MetaDeclarationValue {
     Sts_MetaDeclarationValueName name;
     String string;
     double number;
-    OWNER(Sts_MetaDeclarationExpression*) expression;
+    Sts_MetaDeclarationExpression* expression;
     String linkName;
   } value;
 };
 Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byName(Sts_MetaDeclarationValueName decValueName);
 Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byString(String string);
 Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byNumber(double number);
-Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byExpression(OWNER(Sts_MetaDeclarationExpression*) expression);
+Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byExpression(owner Sts_MetaDeclarationExpression* expression);
 Sts_MetaDeclarationValue Sts_MetaDeclarationValue_byLinkName(String linkName);
 void Sts_MetaDeclarationValue_initByName(Sts_MetaDeclarationValue* decValue, Sts_MetaDeclarationValueName decValueName);
 void Sts_MetaDeclarationValue_initByString(Sts_MetaDeclarationValue* decValue, String string);
 void Sts_MetaDeclarationValue_initByNumber(Sts_MetaDeclarationValue* decValue, double number);
-void Sts_MetaDeclarationValue_initByExpression(Sts_MetaDeclarationValue* decValue, OWNER(Sts_MetaDeclarationExpression*) expression);
+void Sts_MetaDeclarationValue_initByExpression(Sts_MetaDeclarationValue* decValue, owner Sts_MetaDeclarationExpression* expression);
 void Sts_MetaDeclarationValue_initByLinkName(Sts_MetaDeclarationValue* decValue, String linkName);
 void Sts_MetaDeclarationValue_free(Sts_MetaDeclarationValue* decValue);
 
-#define NAME Sts_MetaDeclarationValueList
-#define TYPE OWNER(Sts_MetaDeclarationValue)
-#define NULLV (Sts_MetaDeclarationValue) {0}
-#define FREEFUN Sts_MetaDeclarationValue_free
-#undef TYPEDEFS
+#define LIST_NAME Sts_MetaDeclarationValueList
+#define LIST_TYPE Sts_MetaDeclarationValue
+#define LIST_NULLV (Sts_MetaDeclarationValue) {0}
+#define LIST_FREEFUN Sts_MetaDeclarationValue_free
+#undef LIST_TYPEDEFS
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
 
-#define PNAME Sts_MetaDeclarationValueWeakList
-#define PTYPE WEAK(Sts_MetaDeclarationValue)
-#undef PFREEFUN
-#define BASE_LIST ConstList
+#define PLIST_NAME Sts_MetaDeclarationValueWeakList
+#define PLIST_TYPE weak Sts_MetaDeclarationValue
+#undef PLIST_FREEFUN
+#define PLIST_BASE_LIST List
 #include "plist.h"
-#undef PNAME
-#undef PTYPE
-#undef BASE_LIST
+#undef PLIST_NAME
+#undef PLIST_TYPE
+#undef PLIST_BASE_LIST
 dec_prints(Sts_MetaDeclarationValueWeakList);
 
 enum Sts_MetaDeclarationExpressionType {
@@ -184,16 +182,16 @@ struct Sts_MetaLineSuperRegexDeclarationElement {
 };
 void Sts_MetaLineSuperRegexDeclarationElement_free(Sts_MetaLineSuperRegexDeclarationElement* regexDecElement);
 
-#define NAME Sts_MetaLineSuperRegexDeclarationElements
-#define TYPE Sts_MetaLineSuperRegexDeclarationElement
-#define NULLV (Sts_MetaLineSuperRegexDeclarationElement) {0}
-#define FREEFUN Sts_MetaLineSuperRegexDeclarationElement_free
-#undef TYPEDEFS
+#define LIST_NAME Sts_MetaLineSuperRegexDeclarationElements
+#define LIST_TYPE Sts_MetaLineSuperRegexDeclarationElement
+#define LIST_NULLV (Sts_MetaLineSuperRegexDeclarationElement) {0}
+#define LIST_FREEFUN Sts_MetaLineSuperRegexDeclarationElement_free
+#undef LIST_TYPEDEFS
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
 
 struct Sts_MetaLineSuperRegexDeclaration {
   Sts_MetaLineSuperRegexDeclarationElements elements;
@@ -225,15 +223,15 @@ Sts_MetaLineDeclaration Sts_MetaLineDeclaration_byExpand(Sts_MetaLineExpandDecla
 Sts_MetaLineDeclaration Sts_MetaLineDeclaration_bySuperRegex(Sts_MetaLineSuperRegexDeclaration superRegex);
 void Sts_MetaLineDeclaration_free(Sts_MetaLineDeclaration* lineDec);
 
-#define PNAME Sts_MetaLineDeclarationList
-#define PTYPE OWNER(Sts_MetaLineDeclaration)
-#define PFREEFUN Sts_MetaLineDeclaration_free
-#define BASE_LIST List
+#define PLIST_NAME Sts_MetaLineDeclarationList
+#define PLIST_TYPE Sts_MetaLineDeclaration
+#define PLIST_FREEFUN Sts_MetaLineDeclaration_free
+#define PLIST_BASE_LIST List
 #include "plist.h"
-#undef PNAME
-#undef PTYPE
-#undef PFREEFUN
-#undef BASE_LIST
+#undef PLIST_NAME
+#undef PLIST_TYPE
+#undef PLIST_FREEFUN
+#undef PLIST_BASE_LIST
 dec_prints(Sts_MetaLineDeclarationList);
 
 
@@ -244,16 +242,16 @@ struct Sts_MetaDeclarationExtendElement {
 };
 void Sts_MetaDeclarationExtendElement_free(Sts_MetaDeclarationExtendElement* extendElement);
 
-#define NAME Sts_MetaDeclarationExtendElementList
-#define TYPE OWNER(Sts_MetaDeclarationExtendElement)
-#define NULLV (Sts_MetaDeclarationExtendElement) {0}
-#define FREEFUN Sts_MetaDeclarationExtendElement_free
-#undef TYPEDEFS
+#define LIST_NAME Sts_MetaDeclarationExtendElementList
+#define LIST_TYPE Sts_MetaDeclarationExtendElement
+#define LIST_NULLV (Sts_MetaDeclarationExtendElement) {0}
+#define LIST_FREEFUN Sts_MetaDeclarationExtendElement_free
+#undef LIST_TYPEDEFS
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
 
 
 struct Sts_MetaDeclarationHead {
@@ -263,7 +261,7 @@ struct Sts_MetaDeclarationHead {
   bool isGeneric;
   bool isGhost;
 };
-void Sts_MetaDeclarationHead_init(Sts_MetaDeclarationHead* head, OWNER(Sts_MetaDeclarationValue) name);
+void Sts_MetaDeclarationHead_init(Sts_MetaDeclarationHead* head, owner Sts_MetaDeclarationValue name);
 void Sts_MetaDeclarationHead_free(Sts_MetaDeclarationHead* head);
 
 
@@ -280,27 +278,27 @@ struct Sts_MetaElementDeclaration {
   Sts_MetaElementDeclarationType type;
   Sts_MetaLineDeclarationList lineDeclarations;
 };
-void Sts_MetaElementDeclaration_init(Sts_MetaElementDeclaration* elementDec, OWNER(Sts_MetaDeclarationValue) name, Sts_MetaElementDeclarationType type);
+void Sts_MetaElementDeclaration_init(Sts_MetaElementDeclaration* elementDec, owner Sts_MetaDeclarationValue name, Sts_MetaElementDeclarationType type);
 void Sts_MetaElementDeclaration_free(Sts_MetaElementDeclaration* elementDec);
 
 // moved because C limits the possibilities of logical ordering of structures
-#define NAME Sts_MetaDeclarations
-#define TYPE OWNER(Sts_MetaDeclaration)
-#define NULLV (Sts_MetaDeclaration) {0}
-#define FREEFUN Sts_MetaDeclaration_free
-#undef TYPEDEFS
+#define LIST_NAME Sts_MetaDeclarations
+#define LIST_TYPE Sts_MetaDeclaration
+#define LIST_NULLV (Sts_MetaDeclaration) {0}
+#define LIST_FREEFUN Sts_MetaDeclaration_free
+#undef LIST_TYPEDEFS
 #include "glist.h"
-#undef NAME
-#undef TYPE
-#undef NULLV
-#undef FREEFUN
+#undef LIST_NAME
+#undef LIST_TYPE
+#undef LIST_NULLV
+#undef LIST_FREEFUN
 //
 
 struct Sts_MetaNamespaceDeclaration {
   Sts_MetaDeclarationHead head;
   Sts_MetaDeclarations declarations;
 };
-void Sts_MetaNamespaceDeclaration_init(Sts_MetaNamespaceDeclaration* namespaceDec, OWNER(Sts_MetaDeclarationValue) name);
+void Sts_MetaNamespaceDeclaration_init(Sts_MetaNamespaceDeclaration* namespaceDec, owner Sts_MetaDeclarationValue name);
 void Sts_MetaNamespaceDeclaration_free(Sts_MetaNamespaceDeclaration* namespaceDec);
 
 enum Sts_MetaDeclarationType {

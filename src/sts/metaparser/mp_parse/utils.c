@@ -49,7 +49,7 @@ void Utils_Iter_skipVoid(Context* ctx, bool strict) {
   if (strict && start == iter->curr) {
     if (c == '\0') {
       Errors_metaparser_unexpectedEnd(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new(
           SPDMode_BACK_CHAR_SHIFT,
@@ -64,7 +64,7 @@ void Utils_Iter_skipVoid(Context* ctx, bool strict) {
       Iter_unsafeBackChar(&prevCharIter);
 
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIters(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &prevCharIter, SPD_new2(SPDMode_CURR_WORD),
         &ctx->iter, SPD_new2(SPDMode_CURR_CHAR)
       ), ViewString_of(" "));
@@ -76,7 +76,7 @@ void_errno Utils_Iter_skipChar(Context* ctx, char c) {
   Iter* iter = &ctx->iter;
   if (Iter_currChar(iter) != c) {
     Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-      ViewString_by(ctx->filename),
+      ConstString_to(ctx->filename),
       iter,
       SPD_new2(SPDMode_CURR_CHAR),
       SPD_new2(SPDMode_CURR_CHAR)
@@ -186,7 +186,7 @@ type_errno(Sts_MetaDeclarationValue) Utils_Iter_readPath(Context* ctx) {
     type_errno(String) nextString = Utils_Iter_readName(ctx);
     if (errno != 0) {
       Errors_metaparser_anotherTokenExpected(ctx, Source_byIter(
-        ViewString_by(ctx->filename),
+        ConstString_to(ctx->filename),
         &ctx->iter,
         SPD_new2_double(SPDMode_CURR_CHAR)
       ), ViewString_of("<name>"));

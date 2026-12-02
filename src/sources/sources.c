@@ -1,32 +1,33 @@
 #include "sources.h"
 
 #include "errors.h"
+#include "strings.h"
 #include "utils.h"
 #include "allocator.h"
 #include "print_utils.h"
 #include "print_json_utils.h"
 
 
-#define PNAME Sources
-#define PTYPE OWNER(Source)
-#define PFREEFUN Source_free
-#define BASE_LIST List
+#define PLIST_NAME Sources
+#define PLIST_TYPE OWNER(Source)
+#define PLIST_FREEFUN Source_free
+#define PLIST_BASE_LIST List
 #include "plist.c.h"
-#undef PNAME
-#undef PTYPE
-#undef PFREEFUN
-#undef BASE_LIST
+#undef PLIST_NAME
+#undef PLIST_TYPE
+#undef PLIST_FREEFUN
+#undef PLIST_BASE_LIST
 
 
 dec_print(Source) {
   print_struct_init;
-  print_field_value(String, filename);
+  print_field_value(ConstString, filename);
   print_field_value(SourceSpan, span);
   print_struct_return;
 }
 dec_print_json(Source) {
   print_json_struct_init;
-  print_json_field_value(String, filename);
+  print_json_field_value(ConstString, filename);
   print_json_field_value(SourceSpan, span);
   print_json_struct_return;
 }
@@ -241,7 +242,7 @@ void calculateLeftPosition_forwardWordShift(Iter* iter, SourcePointDescription l
   }
 }
 
-Iter calculateLeftPosition(BORROW(Iter*) origIter, SourcePointDescription leftPoint) {
+Iter calculateLeftPosition(const Iter* origIter, SourcePointDescription leftPoint) {
   Iter tmpIter = Iter_copy(origIter);
   Iter* iter = &tmpIter;
 
@@ -353,7 +354,7 @@ void calculateRightPosition_forwardWordShift(Iter* iter, SourcePointDescription 
   Iter_unsafeBackChar(iter);
 }
 
-Iter calculateRightPosition(BORROW(Iter*) origIter, SourcePointDescription rightPoint) {
+Iter calculateRightPosition(const Iter* origIter, SourcePointDescription rightPoint) {
   Iter tmpIter = Iter_copy(origIter);
   Iter* iter = &tmpIter;
 
@@ -387,7 +388,7 @@ Iter calculateRightPosition(BORROW(Iter*) origIter, SourcePointDescription right
   return *iter;
 }
 
-SourceCoords calculateIterCoords(BORROW(Iter*) origIter) {
+SourceCoords calculateIterCoords(const Iter* origIter) {
   Iter tmpIter = Iter_copy(origIter);
   Iter* iter = &tmpIter;
 
@@ -414,23 +415,23 @@ SourceCoords calculateIterCoords(BORROW(Iter*) origIter) {
   return coords;
 }
 
-void loadCache(Iter leftIter, Iter rightIter, bool strict, String* cachedData, bool* cachedDataIsValid) {
+void loadCache(Iter leftIter, Iter rightIter, bool strict, ConstString* cachedData, bool* cachedDataIsValid) {
   size_t len = rightIter.curr - leftIter.curr + 1;
   if (len < 200 || strict) {
     char* str = A_xloc((len + 1) * sizeof(char));
     Utils_strcpy(str, len + 1, leftIter.curr, len);
     str[len] = '\0';
-    *cachedData = String_of(str);
+    *cachedData = ConstString_of(str);
     *cachedDataIsValid = true;
   }
 }
 
 
 
-Source Source_byIter(BORROW(ViewString) filename, BORROW(Iter*) iter, SourcePointDescription leftPoint, SourcePointDescription rightPoint) {
+Source Source_byIter(const ViewString filename, const Iter* iter, SourcePointDescription leftPoint, SourcePointDescription rightPoint) {
   return Source_byIters(filename, iter, leftPoint, iter, rightPoint);
 }
-Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, SourcePointDescription leftPoint, BORROW(Iter*) rightIter, SourcePointDescription rightPoint) {
+Source Source_byIters(const ViewString filename, const Iter* leftIter, SourcePointDescription leftPoint, const Iter* rightIter, SourcePointDescription rightPoint) {
   if (leftIter->start != rightIter->start) {
     Errors_internal_unexpectedBehavior(ViewString_of("Source_byIters"), ViewString_of("leftIter->start != rightIter->start"));
     non_call_return (Source) {0};
@@ -445,7 +446,7 @@ Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, Sourc
   SourceCoords lc = calculateIterCoords(&l);
   SourceCoords rc = calculateIterCoords(&r);
 
-  String cachedData = {
+  ConstString cachedData = {
     .buffer = null,
     .bufferOnHeap = false,
     .size = 0,
@@ -454,7 +455,7 @@ Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, Sourc
   loadCache(l, r, false, &cachedData, &cachedDataIsValid);
 
   Source source = (Source) {
-    .filename = String_copy(filename),
+    .filename = ConstString_copy(filename),
     .span = {
       .start = lc,
       .end = rc,
@@ -467,7 +468,7 @@ Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, Sourc
   return source;
 }
 void_errno Source_updateCache(Source* source) {
-  String_free(&source->cachedData);
+  ConstString_free(&source->cachedData);
   loadCache(
     source->startIter,
     source->endIter,
@@ -477,11 +478,11 @@ void_errno Source_updateCache(Source* source) {
   );
 }
 void Source_free(Source* source) {
-  String_free(&source->filename);
-  String_free(&source->cachedData);
+  ConstString_free(&source->filename);
+  ConstString_free(&source->cachedData);
 }
 void Source_delete(Source* source) {
-  String_delete(&source->filename);
+  ConstString_delete(&source->filename);
   source->span = (SourceSpan) {
     .start = {
       .lineNumber = 0,
@@ -494,6 +495,6 @@ void Source_delete(Source* source) {
   };
   Iter_delete(&source->startIter);
   Iter_delete(&source->endIter);
-  String_delete(&source->cachedData);
+  ConstString_delete(&source->cachedData);
   source->cachedDataIsValid = false;
 }

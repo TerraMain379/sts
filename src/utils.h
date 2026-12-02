@@ -23,11 +23,13 @@
 void Utils_memmove(void* dest, const void* src, size_t len);
 void Utils_memcpy(void* dest, const void* src, size_t len);
 void Utils_memset(void* ptr, int value, size_t length);
-void Utils_strcpy(MUT_BORROW(char*) dest, size_t destSize, BORROW(char*) src, const size_t srcSize);
-int Utils_atoi(BORROW(char*) string);
-type_errno(long) Utils_strtol(BORROW(char*) string, int basis, char** retEndPtr);
+int Utils_atoi(const char* string);
+type_errno(long) Utils_strtol(const char* string, int basis, char** retEndPtr);
+size_t Utils_getLen(const char* str);
 
 // custom universal functions
+void Utils_strcpy(char* dest, size_t destSize, const char* src, const size_t srcSize);
+
 #define Utils_preInsert(array, index, len) do { \
   for (size_t i = len; i > index; i--) { \
     array[i] = array[i-1]; \

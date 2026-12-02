@@ -53,31 +53,31 @@ typedef struct SourceSpan {
 dec_prints(SourceSpan);
 
 typedef struct Source {
-  OWNER(String) filename;
+  ConstString filename;
   SourceSpan span;
   Iter startIter;
   Iter endIter;
 
-  OWNER(String) cachedData;
+  ConstString cachedData;
   bool cachedDataIsValid;
 } Source;
 dec_prints(Source);
 
-Source Source_byIter(BORROW(ViewString) filename, BORROW(Iter*) iter, SourcePointDescription leftPoint, SourcePointDescription rightPoint);
-Source Source_byIters(BORROW(ViewString) filename, BORROW(Iter*) leftIter, SourcePointDescription leftPoint, BORROW(Iter*) rightIter, SourcePointDescription rightPoint);
+Source Source_byIter(const ViewString filename, const Iter* iter, SourcePointDescription leftPoint, SourcePointDescription rightPoint);
+Source Source_byIters(const ViewString filename, const Iter* leftIter, SourcePointDescription leftPoint, const Iter* rightIter, SourcePointDescription rightPoint);
 
 void_errno Source_updateCache(Source* source);
 void Source_free(Source* source);
 void Source_delete(Source* source);
 
 
-#define PNAME Sources
-#define PTYPE OWNER(Source)
-#define PFREEFUN Source_free
-#define BASE_LIST List
+#define PLIST_NAME Sources
+#define PLIST_TYPE owner Source
+#define PLIST_FREEFUN Source_free
+#define PLIST_BASE_LIST List
 #include "plist.h"
-#undef PNAME
-#undef PTYPE
-#undef PFREEFUN
-#undef BASE_LIST
+#undef PLIST_NAME
+#undef PLIST_TYPE
+#undef PLIST_FREEFUN
+#undef PLIST_BASE_LIST
 dec_prints(Sources);

@@ -2,7 +2,7 @@
 
 #include "utils.h"
 
-Iter Iter_create(WEAK(char*) str, size_t size) {
+Iter Iter_create(const weak char* str, size_t size) {
   return (Iter) {
     .start = str,
     .curr = str,
@@ -10,7 +10,7 @@ Iter Iter_create(WEAK(char*) str, size_t size) {
     .currUInfoIsValid = false
   };
 }
-Iter Iter_new(WEAK(ViewString) vstring) {
+Iter Iter_new(const weak ViewString vstring) {
   return (Iter) {
     .start = vstring.buffer,
     .curr = vstring.buffer,
@@ -18,10 +18,10 @@ Iter Iter_new(WEAK(ViewString) vstring) {
     .currUInfoIsValid = false
   };
 }
-Iter Iter_copy(BORROW(Iter*) iter) {
+Iter Iter_copy(const Iter* iter) {
   return *iter;
 }
-void Iter_delete(Iter* iter) {
+void Iter_delete(freeowner Iter* iter) {
   iter->start = null;
   iter->curr = null;
   iter->size = 0;
